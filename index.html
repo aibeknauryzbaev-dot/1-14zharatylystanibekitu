@@ -1,0 +1,3388 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Қозғалыс саябағын іске қос! — 1-сынып Жаратылыстану (14-сабақ)</title>
+  <style>
+    :root {
+      --sky: #E8F6FF;
+      --bg-light: #FFF8EC;
+      --text-main: #183B56;
+      --blue: #38A7E8;
+      --blue-dark: #1E7FC2;
+      --green: #59C68A;
+      --green-dark: #2E9E62;
+      --yellow: #FFBD4A;
+      --purple: #A58BE8;
+      --orange: #FF9359;
+      --correct: #42B883;
+      --wrong: #F16D6D;
+      --gold: #FFD54F;
+      --card-shadow: 0 14px 34px rgba(24, 59, 86, 0.16);
+      --anim-speed: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', 'Segoe UI', 'Roboto', 'Arial Rounded MT Bold', sans-serif;
+      background: linear-gradient(180deg, var(--sky) 0%, var(--bg-light) 100%);
+      color: var(--text-main);
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= SCREEN TRANSITIONS ================= */
+    .screen {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.hidden-screen {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    /* ================= HOME SCREEN (БАСТЫ БЕТ) ================= */
+    #home-screen {
+      z-index: 20;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.88), rgba(232, 246, 255, 0.94));
+      align-items: center;
+      justify-content: space-between;
+      padding: 2vh 3vw;
+    }
+
+    .home-bg-preview {
+      position: absolute;
+      inset: 0;
+      background-image: url('assets/background.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.34;
+      filter: saturate(1.1) contrast(1.02);
+      animation: slowBgFloat 18s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes slowBgFloat {
+      0% { transform: scale(1.02) translateY(0px); }
+      100% { transform: scale(1.07) translateY(-10px); }
+    }
+
+    .deco-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(56, 167, 232, 0.15);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cloud-1 { width: 150px; height: 48px; top: 8%; left: 7%; animation: floatCloud 14s ease-in-out infinite alternate; }
+    .cloud-2 { width: 190px; height: 56px; top: 12%; right: 8%; animation: floatCloud 17s ease-in-out infinite alternate-reverse; }
+    .cloud-3 { width: 130px; height: 42px; bottom: 16%; left: 10%; animation: floatCloud 15s ease-in-out infinite alternate; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-18px) translateY(0); }
+      100% { transform: translateX(22px) translateY(-8px); }
+    }
+
+    .home-header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 980px;
+      margin-top: 0.5vh;
+    }
+
+    .lesson-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid var(--blue);
+      color: var(--text-main);
+      padding: 6px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.3vw, 1.08rem);
+      box-shadow: 0 6px 18px rgba(56, 167, 232, 0.18);
+      margin-bottom: 1.2vh;
+    }
+
+    .home-title {
+      font-size: clamp(2rem, 4.3vw, 3.6rem);
+      font-weight: 900;
+      color: var(--text-main);
+      text-shadow: 0 4px 0 #FFFFFF, 0 8px 22px rgba(24, 59, 86, 0.16);
+      letter-spacing: -0.5px;
+      line-height: 1.12;
+    }
+
+    .home-subtitle {
+      display: inline-block;
+      margin-top: 1vh;
+      font-size: clamp(1.15rem, 2.1vw, 1.75rem);
+      font-weight: 800;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+      padding: 7px 28px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(56, 167, 232, 0.3);
+    }
+
+    .home-center-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vw, 42px);
+      max-width: 1120px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 3px solid #FFFFFF;
+      border-radius: 36px;
+      padding: clamp(16px, 2.5vh, 30px) clamp(20px, 3vw, 42px);
+      box-shadow: 0 20px 50px rgba(24, 59, 86, 0.15);
+    }
+
+    .moti-hero-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: clamp(140px, 17vw, 225px);
+      height: clamp(140px, 17vw, 225px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #E8F6FF 0%, rgba(232, 246, 255, 0) 72%);
+      border-radius: 50%;
+    }
+
+    .moti-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(24, 59, 86, 0.22));
+      animation: motiBounce 3s ease-in-out infinite;
+    }
+
+    @keyframes motiBounce {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+
+    .speech-bubble-hero {
+      position: relative;
+      flex: 1;
+      background: var(--bg-light);
+      border: 3px solid var(--blue);
+      border-radius: 28px;
+      padding: clamp(14px, 2vh, 24px) clamp(18px, 2.4vw, 30px);
+      box-shadow: 0 10px 24px rgba(56, 167, 232, 0.14);
+    }
+
+    .speech-bubble-hero::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 14px 16px 14px 0;
+      border-style: solid;
+      border-color: transparent var(--blue) transparent transparent;
+    }
+
+    .speech-callout {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--text-main);
+      font-weight: 900;
+      font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+      padding: 6px 18px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 10px rgba(255, 189, 74, 0.35);
+    }
+
+    .speech-story-text {
+      font-size: clamp(0.98rem, 1.45vw, 1.25rem);
+      line-height: 1.48;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .home-park-mini-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-zone-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 2px solid #D5ECF9;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: clamp(0.78rem, 1.05vw, 0.94rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .home-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5vh;
+      margin-bottom: 1vh;
+    }
+
+    .btn-start-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #42B883 0%, #2E9E62 100%);
+      color: #FFFFFF;
+      font-size: clamp(1.35rem, 2.3vw, 2rem);
+      font-weight: 900;
+      padding: clamp(14px, 2vh, 20px) clamp(38px, 5vw, 68px);
+      border: 4px solid #FFFFFF;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 0 #1E7A48, 0 18px 36px rgba(66, 184, 131, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      animation: pulseStartBtn 2.2s infinite;
+    }
+
+    .btn-start-main:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 13px 0 #1E7A48, 0 22px 42px rgba(66, 184, 131, 0.55);
+    }
+
+    .btn-start-main:active {
+      transform: translateY(5px);
+      box-shadow: 0 5px 0 #1E7A48;
+    }
+
+    @keyframes pulseStartBtn {
+      0%, 100% { box-shadow: 0 10px 0 #1E7A48, 0 0 0 0 rgba(66, 184, 131, 0.5); }
+      50% { box-shadow: 0 10px 0 #1E7A48, 0 0 0 16px rgba(66, 184, 131, 0); }
+    }
+
+    .home-sub-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-secondary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 2.5px solid var(--blue);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: clamp(0.92rem, 1.25vw, 1.1rem);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(24, 59, 86, 0.1);
+      transition: all 0.18s ease;
+    }
+
+    .btn-secondary-pill:hover {
+      background: var(--sky);
+      transform: translateY(-2px);
+    }
+
+    /* ================= MAIN GAME SCREEN (НЕГІЗГІ ОЙЫН ЭКРАНЫ) ================= */
+    #game-screen {
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* TOP PANEL */
+    .top-bar {
+      position: relative;
+      z-index: 15;
+      height: clamp(58px, 8.2vh, 76px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid #D5ECF9;
+      padding: 0 clamp(12px, 2vw, 28px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(24, 59, 86, 0.08);
+      flex-shrink: 0;
+    }
+
+    .top-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(1.05rem, 1.6vw, 1.45rem);
+      font-weight: 900;
+      color: var(--text-main);
+      background: var(--sky);
+      padding: 7px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--blue);
+    }
+
+    .top-center-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-light);
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 2px solid #FFE0A3;
+    }
+
+    .progress-label {
+      font-size: clamp(0.9rem, 1.3vw, 1.15rem);
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .progress-segments {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prog-seg {
+      width: clamp(22px, 2.4vw, 34px);
+      height: 16px;
+      border-radius: 8px;
+      background: #E2EBF2;
+      border: 2px solid #C5D6E3;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prog-seg.active {
+      background: linear-gradient(135deg, var(--correct) 0%, #2E9E62 100%);
+      border-color: #1E7A48;
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(66, 184, 131, 0.55);
+    }
+
+    .timer-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #FFF0E6;
+      border: 2px solid var(--orange);
+      color: var(--text-main);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.98rem;
+    }
+
+    .timer-pill.visible {
+      display: inline-flex;
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .star-counter-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FFF9DB 0%, #FFE885 100%);
+      border: 2.5px solid #F7B500;
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: clamp(1rem, 1.4vw, 1.25rem);
+      font-weight: 900;
+      color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(255, 189, 74, 0.3);
+    }
+
+    .star-counter-pill img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 2px solid #C8E1F2;
+      padding: 7px 13px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: clamp(0.82rem, 1.05vw, 0.96rem);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--sky);
+      border-color: var(--blue);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.teacher-btn {
+      background: #F4F0FF;
+      border-color: var(--purple);
+      color: #4A3580;
+    }
+
+    .icon-btn.bonus-top-btn {
+      background: linear-gradient(135deg, var(--yellow) 0%, var(--orange) 100%);
+      border-color: #FFFFFF;
+      color: var(--text-main);
+      box-shadow: 0 4px 12px rgba(255, 147, 89, 0.35);
+    }
+
+    /* ================= CENTRAL ISOMETRIC PARK STAGE ================= */
+    .park-stage-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0.8vh 1.2vw;
+    }
+
+    .park-board {
+      position: relative;
+      width: min(100%, calc((100vh - 148px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      max-height: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(24, 59, 86, 0.22);
+      border: 4px solid #FFFFFF;
+      background: #D9F0CE;
+    }
+
+    .park-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Ambient River Water Overlay Layer (Zone 5) */
+    .river-water-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .river-stream-svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0.18;
+      transition: opacity 0.6s ease;
+    }
+
+    .park-board.river-active .river-stream-svg {
+      opacity: 0.92;
+    }
+
+    .river-flow-line {
+      fill: none;
+      stroke: #FFFFFF;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 18 22;
+    }
+
+    .park-board.river-active .river-flow-line {
+      animation: riverFlowDash calc(1.4s / var(--anim-speed)) linear infinite;
+    }
+
+    .river-glow-line {
+      fill: none;
+      stroke: #48D6FF;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 26 34;
+      opacity: 0.55;
+    }
+
+    .park-board.river-active .river-glow-line {
+      animation: riverFlowDash calc(1.9s / var(--anim-speed)) linear infinite;
+    }
+
+    @keyframes riverFlowDash {
+      from { stroke-dashoffset: 120; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Floating leaf on the river when Zone 5 is active */
+    .river-floating-leaf {
+      position: absolute;
+      width: 6.2%;
+      aspect-ratio: 1 / 1;
+      left: 48%;
+      top: 41%;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.4s ease;
+    }
+
+    .park-board.river-active .river-floating-leaf {
+      opacity: 1;
+      animation: leafDriftDownstream calc(4.8s / var(--anim-speed)) ease-in-out infinite;
+    }
+
+    @keyframes leafDriftDownstream {
+      0%   { left: 46%; top: 38%; transform: scale(0.75) rotate(-10deg); opacity: 0; }
+      12%  { opacity: 1; }
+      35%  { left: 53%; top: 47%; transform: scale(0.9) rotate(12deg); }
+      65%  { left: 48%; top: 64%; transform: scale(1.0) rotate(-14deg); }
+      88%  { opacity: 1; }
+      100% { left: 41%; top: 82%; transform: scale(0.85) rotate(8deg); opacity: 0; }
+    }
+
+    /* ================= 6 INTERACTIVE ZONES ================= */
+    .park-zone {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.25s ease, filter 0.3s ease;
+    }
+
+    .park-zone:hover {
+      transform: translate(-50%, -53%) scale(1.05);
+      z-index: 9;
+    }
+
+    /* Zone Positions matching the 16:9 Isometric Background */
+    #zone-1 { left: 21.5%; top: 28.0%; width: 22%; height: 28%; } /* Ұшақ алаңы */
+    #zone-2 { left: 51.0%; top: 21.5%; width: 20%; height: 26%; } /* Балықтар мекені */
+    #zone-3 { left: 77.5%; top: 26.5%; width: 22%; height: 28%; } /* Футбол алаңы */
+    #zone-4 { left: 24.5%; top: 64.5%; width: 22%; height: 28%; } /* Жылқы жайылымы */
+    #zone-5 { left: 49.0%; top: 66.0%; width: 19%; height: 27%; } /* Сиқырлы өзен */
+    #zone-6 { left: 76.0%; top: 65.0%; width: 23%; height: 29%; } /* Мәшине жолы */
+
+    /* Inactive dimming vs Active glow */
+    .park-zone.inactive .zone-actor-stage {
+      filter: grayscale(0.28) brightness(0.92);
+      opacity: 0.92;
+    }
+
+    .park-zone.active .zone-actor-stage {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* Zone Actors Stage */
+    .zone-actor-stage {
+      position: relative;
+      width: 100%;
+      height: 75%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .zone-actor-img {
+      width: 58%;
+      height: auto;
+      max-height: 92%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(24, 59, 86, 0.28));
+      transition: transform 0.3s ease;
+    }
+
+    /* Zone Info Pill Badge */
+    .zone-label-card {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2.5px solid var(--blue);
+      border-radius: 999px;
+      padding: 4px 12px 4px 6px;
+      box-shadow: 0 6px 16px rgba(24, 59, 86, 0.2);
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+
+    .park-zone.active .zone-label-card {
+      background: #F0FFF6;
+      border-color: var(--correct);
+      box-shadow: 0 6px 18px rgba(66, 184, 131, 0.32);
+    }
+
+    .zone-num-badge {
+      background: var(--blue);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: clamp(0.7rem, 0.95vw, 0.88rem);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .park-zone.active .zone-num-badge {
+      background: var(--correct);
+    }
+
+    .zone-title-text {
+      font-weight: 900;
+      font-size: clamp(0.74rem, 1.05vw, 0.96rem);
+      color: var(--text-main);
+    }
+
+    .zone-action-tag {
+      background: var(--yellow);
+      color: var(--text-main);
+      font-weight: 900;
+      font-size: clamp(0.66rem, 0.88vw, 0.82rem);
+      padding: 2px 9px;
+      border-radius: 999px;
+      animation: pulseBadge 1.8s infinite;
+    }
+
+    .park-zone.active .zone-action-tag {
+      display: none;
+    }
+
+    .zone-check-icon {
+      display: none;
+      width: clamp(20px, 1.8vw, 26px);
+      height: clamp(20px, 1.8vw, 26px);
+      object-fit: contain;
+    }
+
+    .park-zone.active .zone-check-icon {
+      display: inline-block;
+      animation: popCheck 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    @keyframes popCheck {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+
+    /* ================= ZONE SPECIFIC SCIENTIFIC ANIMATIONS ================= */
+
+    /* TASK 01: AIRPLANE (Ұшақ шамдары жанады -> ұшу жолағымен жылжиды -> аспанда айналып ұшады) */
+    .airplane-lights {
+      position: absolute;
+      inset: 15%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 213, 79, 0.75) 0%, rgba(56, 167, 232, 0) 70%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-1.active .airplane-lights {
+      opacity: 1;
+      animation: blinkLights calc(0.9s / var(--anim-speed)) ease-in-out infinite alternate;
+    }
+    @keyframes blinkLights {
+      0% { transform: scale(0.85); opacity: 0.55; }
+      100% { transform: scale(1.2); opacity: 1; }
+    }
+    #zone-1.taking-off .zone-actor-img {
+      animation: planeTakeoffSeq calc(2.1s / var(--anim-speed)) cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+    #zone-1.active:not(.taking-off) .zone-actor-img {
+      animation: planeSkyOrbit calc(5.2s / var(--anim-speed)) ease-in-out infinite;
+    }
+    @keyframes planeTakeoffSeq {
+      0%   { transform: translate(-24%, 22%) scale(0.88) rotate(0deg); }
+      35%  { transform: translate(8%, -4%) scale(0.96) rotate(-12deg); }
+      75%  { transform: translate(35%, -42%) scale(1.12) rotate(-22deg); }
+      100% { transform: translate(12%, -34%) scale(1.04) rotate(-8deg); }
+    }
+    @keyframes planeSkyOrbit {
+      0%   { transform: translate(12%, -34%) rotate(-8deg) scale(1.04); }
+      25%  { transform: translate(45%, -46%) rotate(8deg) scale(1.08); }
+      50%  { transform: translate(18%, -56%) rotate(16deg) scale(0.98); }
+      75%  { transform: translate(-22%, -42%) rotate(-14deg) scale(1.02); }
+      100% { transform: translate(12%, -34%) rotate(-8deg) scale(1.04); }
+    }
+
+    /* TASK 02: FISH (Су бетінде жеңіл толқын -> құйрығын қозғалтады -> суда жүзеді -> көпіршіктер) */
+    .pond-ripple-ring {
+      position: absolute;
+      width: 65%;
+      height: 40%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-2.active .pond-ripple-ring {
+      animation: pondRippleExpand calc(2.4s / var(--anim-speed)) ease-out infinite;
+    }
+    @keyframes pondRippleExpand {
+      0%   { transform: scale(0.45); opacity: 0.9; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .pond-bubbles {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-2.active .pond-bubbles {
+      opacity: 1;
+    }
+    .bubble-dot {
+      position: absolute;
+      background: radial-gradient(circle at 30% 30%, #FFFFFF, #7CE0FF);
+      border-radius: 50%;
+      width: 10px;
+      height: 10px;
+      animation: bubbleRise calc(1.8s / var(--anim-speed)) ease-in infinite;
+    }
+    .bubble-dot.b1 { left: 42%; bottom: 32%; animation-delay: 0s; }
+    .bubble-dot.b2 { left: 56%; bottom: 38%; width: 13px; height: 13px; animation-delay: 0.5s; }
+    .bubble-dot.b3 { left: 48%; bottom: 28%; width: 8px; height: 8px; animation-delay: 1.1s; }
+    @keyframes bubbleRise {
+      0%   { transform: translateY(0) scale(0.6); opacity: 0.95; }
+      100% { transform: translateY(-38px) scale(1.2); opacity: 0; }
+    }
+    #zone-2.active .zone-actor-img {
+      animation: fishSwimInPond calc(4.4s / var(--anim-speed)) ease-in-out infinite;
+    }
+    @keyframes fishSwimInPond {
+      0%   { transform: translate(-18%, 4%) scaleX(1) rotate(4deg); }
+      24%  { transform: translate(-28%, -8%) scaleX(1) rotate(-6deg); }
+      48%  { transform: translate(16%, -6%) scaleX(-1) rotate(-4deg); }
+      74%  { transform: translate(24%, 6%) scaleX(-1) rotate(6deg); }
+      100% { transform: translate(-18%, 4%) scaleX(1) rotate(4deg); }
+    }
+
+    /* TASK 03: FOOTBALL (Зерттеуші бала тебеді -> доп айналып домалайды -> қақпаға кіреді -> бастапқы және жаңа орны көрінеді) */
+    #zone-3 .zone-actor-img {
+      width: 36%;
+    }
+    .football-pos-markers {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #zone-3.active .football-pos-markers {
+      opacity: 1;
+    }
+    .pos-dot-start {
+      position: absolute;
+      left: 62%;
+      top: 58%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 8px rgba(0,0,0,0.3);
+    }
+    .pos-path-line {
+      position: absolute;
+      left: 30%;
+      top: 42%;
+      width: 34%;
+      height: 3px;
+      background: repeating-linear-gradient(90deg, #FFFFFF 0 6px, transparent 6px 12px);
+      transform: rotate(26deg);
+      transform-origin: left center;
+    }
+    .explorer-boot-svg {
+      position: absolute;
+      left: 64%;
+      top: 44%;
+      width: 24%;
+      height: 24%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-3.active .explorer-boot-svg {
+      opacity: 1;
+      animation: explorerKickBoot calc(3.2s / var(--anim-speed)) ease-in-out infinite;
+    }
+    @keyframes explorerKickBoot {
+      0%, 100% { transform: rotate(18deg) translate(6px, 0); }
+      14%      { transform: rotate(-28deg) translate(-8px, 2px); }
+      30%      { transform: rotate(10deg) translate(2px, 0); }
+    }
+    #zone-3.active .zone-actor-img {
+      animation: ballRollToGoal calc(3.2s / var(--anim-speed)) cubic-bezier(0.25, 1, 0.5, 1) infinite;
+    }
+    @keyframes ballRollToGoal {
+      0%, 10%  { transform: translate(35%, 24%) rotate(0deg) scale(0.95); }
+      55%, 82% { transform: translate(-55%, -28%) rotate(-720deg) scale(0.85); }
+      100%     { transform: translate(35%, 24%) rotate(-720deg) scale(0.95); }
+    }
+    .goal-stars-burst {
+      position: absolute;
+      left: 16%;
+      top: 16%;
+      font-size: clamp(1rem, 1.6vw, 1.5rem);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-3.active .goal-stars-burst {
+      animation: goalBurstAnim calc(3.2s / var(--anim-speed)) ease-out infinite;
+    }
+    @keyframes goalBurstAnim {
+      0%, 48% { opacity: 0; transform: scale(0.4); }
+      60%     { opacity: 1; transform: scale(1.3); }
+      85%, 100% { opacity: 0; transform: scale(1.5); }
+    }
+
+    /* TASK 04: HORSE (Басын көтереді -> аяқтарын қозғалтып шабады -> жайылым жолымен қозғалады -> шаң әсерлері) */
+    .horse-dust-trail {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-4.active .horse-dust-trail {
+      opacity: 1;
+    }
+    .dust-puff {
+      position: absolute;
+      left: 38%;
+      bottom: 22%;
+      width: 16px;
+      height: 16px;
+      background: rgba(235, 205, 165, 0.85);
+      border-radius: 50%;
+      animation: dustPuffAnim calc(0.9s / var(--anim-speed)) ease-out infinite;
+    }
+    .dust-puff.d2 { left: 46%; bottom: 18%; width: 12px; height: 12px; animation-delay: 0.3s; }
+    .dust-puff.d3 { left: 54%; bottom: 24%; width: 14px; height: 14px; animation-delay: 0.6s; }
+    @keyframes dustPuffAnim {
+      0%   { transform: scale(0.4) translate(0, 0); opacity: 0.9; }
+      100% { transform: scale(1.6) translate(-18px, -10px); opacity: 0; }
+    }
+    #zone-4.active .zone-actor-img {
+      animation: horseGallopTrack calc(4.2s / var(--anim-speed)) linear infinite;
+    }
+    @keyframes horseGallopTrack {
+      0%   { transform: translate(-26%, 12%) scaleX(1) rotate(-6deg); }
+      12%  { transform: translate(0%, 22%) scaleX(1) rotate(5deg); }
+      25%  { transform: translate(28%, 12%) scaleX(1) rotate(-8deg); }
+      38%  { transform: translate(34%, -6%) scaleX(-1) rotate(6deg); }
+      50%  { transform: translate(16%, -18%) scaleX(-1) rotate(-6deg); }
+      62%  { transform: translate(-12%, -18%) scaleX(-1) rotate(6deg); }
+      75%  { transform: translate(-32%, -6%) scaleX(-1) rotate(-5deg); }
+      88%  { transform: translate(-34%, 6%) scaleX(1) rotate(6deg); }
+      100% { transform: translate(-26%, 12%) scaleX(1) rotate(-6deg); }
+    }
+
+    /* TASK 05: MAGIC RIVER (Өзен суы қозғалады -> толқындар -> жапырақ жылжиды -> өзен жарқырайды) */
+    #zone-5.active .zone-actor-img {
+      animation: riverWaveBob calc(2.2s / var(--anim-speed)) ease-in-out infinite;
+      filter: drop-shadow(0 0 16px rgba(56, 167, 232, 0.85));
+    }
+    @keyframes riverWaveBob {
+      0%, 100% { transform: translate(6%, -10%) scale(1.0) rotate(-4deg); }
+      50%      { transform: translate(-8%, 12%) scale(1.12) rotate(6deg); }
+    }
+
+    /* TASK 06: TOY CAR (Моти итереді -> дөңгелектері айналады -> жол бойымен алға қозғалады -> мәреде жұлдыздар) */
+    .moti-pusher-helper {
+      position: absolute;
+      left: 16%;
+      top: 32%;
+      width: 28%;
+      height: 28%;
+      object-fit: contain;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-6.active .moti-pusher-helper {
+      opacity: 1;
+      animation: motiPushAction calc(3.8s / var(--anim-speed)) ease-in-out infinite;
+    }
+    @keyframes motiPushAction {
+      0%, 100% { transform: translate(-8px, 0) rotate(0deg); }
+      15%      { transform: translate(12px, -4px) rotate(10deg); }
+      35%      { transform: translate(0px, 0) rotate(0deg); }
+    }
+    .force-arrow-badge {
+      position: absolute;
+      left: 26%;
+      top: 12%;
+      background: var(--orange);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: clamp(0.62rem, 0.82vw, 0.78rem);
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(255, 147, 89, 0.45);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-6.active .force-arrow-badge {
+      animation: forceArrowPulse calc(3.8s / var(--anim-speed)) ease-in-out infinite;
+    }
+    @keyframes forceArrowPulse {
+      0%, 8%   { opacity: 0; transform: translateX(-8px); }
+      15%, 45% { opacity: 1; transform: translateX(6px); }
+      60%, 100%{ opacity: 0; transform: translateX(14px); }
+    }
+    #zone-6.active .zone-actor-img {
+      animation: carRaceLoop calc(3.8s / var(--anim-speed)) cubic-bezier(0.35, 0, 0.25, 1) infinite;
+    }
+    @keyframes carRaceLoop {
+      0%, 12% { transform: translate(-22%, 10%) scaleX(1) rotate(-18deg); }
+      38%     { transform: translate(28%, -18%) scaleX(1) rotate(-22deg); }
+      52%     { transform: translate(34%, 4%) scaleX(-1) rotate(15deg); }
+      76%     { transform: translate(-12%, 26%) scaleX(-1) rotate(20deg); }
+      92%     { transform: translate(-28%, 16%) scaleX(1) rotate(-10deg); }
+      100%    { transform: translate(-22%, 10%) scaleX(1) rotate(-18deg); }
+    }
+    .finish-line-stars {
+      position: absolute;
+      right: 18%;
+      top: 24%;
+      font-size: clamp(1rem, 1.6vw, 1.5rem);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #zone-6.active .finish-line-stars {
+      animation: finishBurst calc(3.8s / var(--anim-speed)) ease-out infinite;
+    }
+    @keyframes finishBurst {
+      0%, 32% { opacity: 0; transform: scale(0.5); }
+      44%     { opacity: 1; transform: scale(1.35); }
+      68%, 100% { opacity: 0; transform: scale(1.5); }
+    }
+
+    /* Spotlight Activation Ring when a zone just gets activated */
+    .park-zone.just-activated::after {
+      content: "";
+      position: absolute;
+      width: 115%;
+      height: 115%;
+      border-radius: 50%;
+      border: 5px solid var(--gold);
+      box-shadow: 0 0 35px var(--gold);
+      animation: zoneActivateRing 1.6s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes zoneActivateRing {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    /* Flying star animation to progress bar */
+    .flying-star {
+      position: fixed;
+      width: 48px;
+      height: 48px;
+      z-index: 200;
+      pointer-events: none;
+      transition: all 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 14px rgba(255, 213, 79, 0.9));
+    }
+
+    /* ================= BOTTOM PANEL (ТӨМЕНГІ ПАНЕЛЬ) ================= */
+    .bottom-bar {
+      position: relative;
+      z-index: 15;
+      height: clamp(56px, 8.2vh, 74px);
+      background: rgba(255, 255, 255, 0.95);
+      border-top: 3px solid #D5ECF9;
+      padding: 0 clamp(14px, 2.5vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .moti-bottom-helper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .moti-bottom-avatar {
+      width: clamp(44px, 6.2vh, 60px);
+      height: clamp(44px, 6.2vh, 60px);
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(24, 59, 86, 0.18));
+    }
+
+    .moti-bottom-bubble {
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      padding: 7px 18px;
+      border-radius: 18px;
+      font-size: clamp(0.92rem, 1.35vw, 1.18rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .bottom-shortcuts {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(0.75rem, 0.95vw, 0.88rem);
+      font-weight: 700;
+      color: #54728C;
+    }
+
+    .kbd-tag {
+      background: #EEF5FA;
+      border: 1.5px solid #C5D9E8;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* ================= MODAL WINDOWS (ТАПСЫРМА, ФИНАЛ, ЕРЕЖЕ, МҰҒАЛІМ) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 59, 86, 0.56);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2vh 2vw;
+      opacity: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      position: relative;
+      width: min(860px, 95vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 4px solid var(--blue);
+      border-radius: 32px;
+      padding: clamp(18px, 2.6vh, 30px) clamp(20px, 3vw, 36px);
+      box-shadow: 0 24px 64px rgba(24, 59, 86, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.8vh, 20px);
+      transform: scale(1);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop.hidden .modal-card {
+      transform: scale(0.92);
+    }
+
+    .modal-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .task-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-num-pill {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: clamp(0.9rem, 1.3vw, 1.12rem);
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    .task-zone-title {
+      font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .btn-close-modal {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid #D5E6F2;
+      background: #F7FBFF;
+      color: var(--text-main);
+      font-size: 1.3rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .btn-close-modal:hover {
+      background: var(--wrong);
+      border-color: var(--wrong);
+      color: #FFFFFF;
+      transform: rotate(90deg);
+    }
+
+    /* Task Visual & Question Stage */
+    .task-visual-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 2.5vw, 32px);
+      background: linear-gradient(135deg, var(--sky) 0%, var(--bg-light) 100%);
+      border: 2.5px solid #D5ECF9;
+      border-radius: 24px;
+      padding: clamp(12px, 2vh, 22px);
+    }
+
+    .task-hero-img-wrap {
+      width: clamp(110px, 14vw, 165px);
+      height: clamp(110px, 14vw, 165px);
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 3px solid #E1F2FE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      box-shadow: 0 10px 24px rgba(56, 167, 232, 0.14);
+      flex-shrink: 0;
+    }
+
+    .task-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      animation: floatObjectPreview 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatObjectPreview {
+      0% { transform: translateY(4px) scale(0.97); }
+      100% { transform: translateY(-6px) scale(1.04); }
+    }
+
+    .task-question-wrap {
+      flex: 1;
+      text-align: left;
+    }
+
+    .task-question-text {
+      font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .task-moti-feedback-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #CDE7F8;
+      border-radius: 18px;
+      padding: 8px 14px;
+    }
+
+    .task-moti-avatar {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .task-moti-text {
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Three Large Equal Answer Buttons */
+    .answers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(12px, 1.8vw, 20px);
+    }
+
+    .answer-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #F4FAFF;
+      border: 3.5px solid var(--blue);
+      border-radius: 24px;
+      padding: clamp(14px, 2.2vh, 24px) 14px;
+      min-height: clamp(96px, 14vh, 132px);
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: clamp(1.2rem, 1.9vw, 1.65rem);
+      font-weight: 900;
+      box-shadow: 0 7px 0 #BCE0F7, 0 12px 24px rgba(24, 59, 86, 0.1);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.15s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      background: #E5F4FF;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 0 #BCE0F7, 0 16px 28px rgba(24, 59, 86, 0.15);
+    }
+
+    .answer-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 3px 0 #BCE0F7;
+    }
+
+    .ans-key-num {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ans-icon-emoji {
+      font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+      line-height: 1;
+    }
+
+    .ans-check-img {
+      display: none;
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      position: absolute;
+      top: 10px;
+      right: 12px;
+    }
+
+    /* Teacher Hint Highlight (Only when enabled in Teacher Panel) */
+    .answer-btn.teacher-hint-mark::after {
+      content: "★ Мұғалім";
+      position: absolute;
+      bottom: 6px;
+      right: 10px;
+      font-size: 0.7rem;
+      background: var(--gold);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+
+    /* Correct Answer State */
+    .answer-btn.correct-choice {
+      background: var(--correct) !important;
+      border-color: #258759 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 7px 0 #1E6F49, 0 14px 28px rgba(66, 184, 131, 0.45) !important;
+      transform: scale(1.03);
+    }
+
+    .answer-btn.correct-choice .ans-key-num {
+      background: #FFFFFF;
+      color: var(--correct);
+    }
+
+    .answer-btn.correct-choice .ans-check-img {
+      display: block;
+    }
+
+    /* Wrong Answer State */
+    .answer-btn.wrong-choice {
+      background: var(--wrong) !important;
+      border-color: #C94A4A !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 0 #A83838 !important;
+      animation: gentleShake 0.45s ease;
+    }
+
+    .answer-btn.wrong-choice .ans-key-num {
+      background: #FFFFFF;
+      color: var(--wrong);
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px); }
+      40% { transform: translateX(9px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* Explanation & Launch Motion Button Row */
+    .task-launch-footer {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #EAFAF1;
+      border: 3px solid var(--correct);
+      border-radius: 22px;
+      padding: 12px 20px;
+      animation: slideUpFade 0.35s ease;
+    }
+
+    .task-launch-footer.visible {
+      display: flex;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .explanation-text {
+      font-size: clamp(1.05rem, 1.55vw, 1.35rem);
+      font-weight: 900;
+      color: #1B6B45;
+    }
+
+    .btn-launch-motion {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--orange) 0%, #F06A24 100%);
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      padding: 12px 28px;
+      border-radius: 999px;
+      font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 0 #C24D10, 0 12px 24px rgba(255, 147, 89, 0.45);
+      animation: pulseBadge 1.5s infinite;
+    }
+
+    .btn-launch-motion:hover {
+      transform: scale(1.04);
+    }
+
+    /* ================= FINALE CELEBRATION MODAL (ОЙЫННЫҢ ФИНАЛЫ) ================= */
+    .finale-card {
+      width: min(920px, 95vw);
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF5 100%);
+      text-align: center;
+      align-items: center;
+    }
+
+    .finale-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vw, 36px);
+    }
+
+    .finale-trophy-img {
+      width: clamp(100px, 13vw, 145px);
+      height: clamp(100px, 13vw, 145px);
+      object-fit: contain;
+      filter: drop-shadow(0 12px 24px rgba(255, 189, 74, 0.55));
+      animation: trophyPop 2.4s ease-in-out infinite alternate;
+    }
+
+    .finale-moti-img {
+      width: clamp(105px, 13.5vw, 150px);
+      height: clamp(105px, 13.5vw, 150px);
+      object-fit: contain;
+      animation: motiBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes trophyPop {
+      0% { transform: scale(0.96) rotate(-3deg); }
+      100% { transform: scale(1.06) rotate(3deg); }
+    }
+
+    .finale-title {
+      font-size: clamp(1.6rem, 2.8vw, 2.45rem);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .finale-subtitle {
+      font-size: clamp(1.1rem, 1.7vw, 1.45rem);
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    .finale-stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0;
+    }
+
+    .finale-star-icon {
+      width: clamp(34px, 4vw, 48px);
+      height: clamp(34px, 4vw, 48px);
+      object-fit: contain;
+      animation: starTwinkle 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes starTwinkle {
+      0% { transform: scale(0.92) rotate(-6deg); }
+      100% { transform: scale(1.1) rotate(6deg); }
+    }
+
+    .finale-score-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--correct) 0%, #2E9E62 100%);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: clamp(1rem, 1.4vw, 1.25rem);
+      padding: 6px 22px;
+      border-radius: 999px;
+    }
+
+    .finale-moti-quote {
+      background: var(--sky);
+      border: 2px solid var(--blue);
+      padding: 10px 22px;
+      border-radius: 18px;
+      font-size: clamp(1rem, 1.45vw, 1.25rem);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .conclusions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .conclusion-box {
+      background: var(--bg-light);
+      border: 2.5px solid var(--yellow);
+      border-radius: 20px;
+      padding: 12px 14px;
+      font-size: clamp(0.9rem, 1.2vw, 1.08rem);
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .finale-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .btn-finale-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: clamp(0.98rem, 1.35vw, 1.2rem);
+      font-weight: 900;
+      cursor: pointer;
+      border: 3px solid #FFFFFF;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-finale-action:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .btn-replay {
+      background: linear-gradient(135deg, var(--correct) 0%, #2E9E62 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(66, 184, 131, 0.35);
+    }
+
+    .btn-bonus-open {
+      background: linear-gradient(135deg, var(--purple) 0%, #7C5CE0 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(165, 139, 232, 0.4);
+    }
+
+    .btn-watch-park {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(56, 167, 232, 0.35);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 48;
+    }
+
+    /* ================= TEACHER PANEL MODAL (МҰҒАЛІМ ПАНЕЛІ) ================= */
+    .teacher-card {
+      width: min(880px, 95vw);
+      border-color: var(--purple);
+    }
+
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .teacher-section {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .teacher-sec-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text-main);
+      border-bottom: 2px solid #E2E8F0;
+      padding-bottom: 6px;
+    }
+
+    .teacher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: #E2E8F0;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      color: var(--blue-dark);
+    }
+
+    .stats-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #FFFFFF;
+      border: 2px solid #D5ECF9;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--blue-dark);
+    }
+
+    .stat-lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #54728C;
+      margin-top: 2px;
+    }
+
+    /* ================= RESPONSIVE BREAKPOINTS ================= */
+    @media (max-width: 1024px) {
+      .home-center-stage {
+        flex-direction: column;
+        text-align: center;
+      }
+      .speech-bubble-hero::before {
+        display: none;
+      }
+      .answers-grid {
+        grid-template-columns: 1fr;
+      }
+      .answer-btn {
+        flex-direction: row;
+        min-height: 68px;
+        justify-content: flex-start;
+        padding: 12px 20px 12px 54px;
+      }
+      .conclusions-grid {
+        grid-template-columns: 1fr;
+      }
+      .teacher-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .bottom-shortcuts {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==================== 1. HOME SCREEN (ОЙЫННЫҢ БАСТЫ БЕТІ) ==================== -->
+    <section id="home-screen" class="screen">
+      <div class="home-bg-preview"></div>
+      <div class="deco-cloud cloud-1"></div>
+      <div class="deco-cloud cloud-2"></div>
+      <div class="deco-cloud cloud-3"></div>
+
+      <header class="home-header">
+        <div class="lesson-pill">
+          <span>🌱 Жаратылыстану • 1-сынып • 14-сабақ</span>
+          <span>|</span>
+          <span>Оқу мақсаты: 1.5.1.1</span>
+        </div>
+        <h1 class="home-title">«Қозғалыс саябағын іске қос!»</h1>
+        <div class="home-subtitle">Түрлі денелердің қозғалуы</div>
+      </header>
+
+      <div class="home-center-stage">
+        <div class="moti-hero-wrap">
+          <img src="assets/moti_idle.png" alt="Моти роботы" class="moti-hero-img" />
+        </div>
+        <div class="speech-bubble-hero">
+          <div class="speech-callout">«Жас зерттеушілер, маған көмектесіңдер!»</div>
+          <p class="speech-story-text">
+            «Сәлем, жас зерттеушілер! Біздің қозғалыс саябағымыз тоқтап қалды.
+            Сұрақтарға дұрыс жауап беріп, саябақтағы денелерді қайта қозғалысқа келтірейік!»
+          </p>
+          <div class="home-park-mini-cards">
+            <span class="mini-zone-tag">✈️ 1. Ұшақ алаңы</span>
+            <span class="mini-zone-tag">🐟 2. Балықтар мекені</span>
+            <span class="mini-zone-tag">⚽ 3. Футбол алаңы</span>
+            <span class="mini-zone-tag">🐎 4. Жылқы жайылымы</span>
+            <span class="mini-zone-tag">🌊 5. Сиқырлы өзен</span>
+            <span class="mini-zone-tag">🏎️ 6. Мәшине жолы</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="home-actions">
+        <button id="btn-start-game" class="btn-start-main" type="button">
+          <span>🚀 Ойынды бастау</span>
+        </button>
+        <div class="home-sub-buttons">
+          <button id="btn-home-rules" class="btn-secondary-pill" type="button">📖 Ойын ережесі</button>
+          <button id="btn-home-sound" class="btn-secondary-pill" type="button">🔊 Дыбыс: Қосулы</button>
+          <button id="btn-home-fullscreen" class="btn-secondary-pill" type="button">🖥️ Толық экран</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 2. MAIN GAME SCREEN (НЕГІЗГІ ОЙЫН ЭКРАНЫ) ==================== -->
+    <section id="game-screen" class="screen hidden-screen">
+      <!-- ЖОҒАРҒЫ ПАНЕЛЬ -->
+      <header class="top-bar">
+        <div class="top-left-group">
+          <div class="brand-badge">🎡 Қозғалыс саябағы</div>
+          <button id="btn-top-restart" class="icon-btn" type="button" title="Ойынды қайта бастау">🔄 Қайта бастау</button>
+        </div>
+
+        <div class="top-center-group">
+          <span id="progress-text" class="progress-label">Іске қосылған аймақтар: 0/6</span>
+          <div class="progress-segments" id="progress-bar-segments">
+            <div class="prog-seg" data-seg="1"></div>
+            <div class="prog-seg" data-seg="2"></div>
+            <div class="prog-seg" data-seg="3"></div>
+            <div class="prog-seg" data-seg="4"></div>
+            <div class="prog-seg" data-seg="5"></div>
+            <div class="prog-seg" data-seg="6"></div>
+          </div>
+          <div id="timer-display" class="timer-pill">⏱️ <span id="timer-val">03:00</span></div>
+        </div>
+
+        <div class="top-right-group">
+          <button id="btn-top-bonus" class="icon-btn bonus-top-btn" type="button" style="display:none;">🌟 Қосымша сұрақтар</button>
+          <button id="btn-top-finale" class="icon-btn" type="button" style="display:none;">🏆 Нәтиже</button>
+          <div class="star-counter-pill" id="star-counter-target">
+            <img src="assets/star.png" alt="Жұлдыз" />
+            <span id="star-count-text">0</span>
+          </div>
+          <button id="btn-top-sound" class="icon-btn" type="button">🔊 Дыбыс</button>
+          <button id="btn-top-fullscreen" class="icon-btn" type="button">🖥️ Толық экран</button>
+          <button id="btn-top-teacher" class="icon-btn teacher-btn" type="button" title="Ctrl+M">👩‍🏫 Мұғалім панелі</button>
+        </div>
+      </header>
+
+      <!-- ОРТАЛЫҚ АЙМАҚ — 3D ИЗОМЕТРИЯЛЫҚ САЯБАҚ КАРТАСЫ -->
+      <main class="park-stage-wrapper">
+        <div id="park-board" class="park-board">
+          <img src="assets/background.png" alt="Қозғалыс саябағы картасы" class="park-bg-img" />
+
+          <!-- Өзен суының анимациялық қабаты (Zone 5) -->
+          <div class="river-water-layer">
+            <svg class="river-stream-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+              <path class="river-glow-line" d="M 885 375 C 905 435, 1070 490, 1085 555 C 1095 615, 950 655, 955 755 C 960 835, 800 895, 730 1020" />
+              <path class="river-flow-line" d="M 885 375 C 905 435, 1070 490, 1085 555 C 1095 615, 950 655, 955 755 C 960 835, 800 895, 730 1020" />
+              <path class="river-flow-line" d="M 915 390 C 940 445, 1095 500, 1105 560 C 1110 620, 975 665, 980 760 C 985 840, 825 905, 755 1030" />
+            </svg>
+            <img src="assets/water_effect.png" alt="Су ағысымен жылжитын жапырақ" class="river-floating-leaf" />
+          </div>
+
+          <!-- АЙМАҚ 01: ҰШАҚ АЛАҢЫ -->
+          <div id="zone-1" class="park-zone inactive" data-zone-id="1" role="button" tabindex="0" aria-label="1-аймақ: Ұшақ алаңы">
+            <div class="zone-actor-stage">
+              <div class="airplane-lights"></div>
+              <img src="assets/airplane.png" alt="Ұшақ" class="zone-actor-img" id="actor-img-1" />
+            </div>
+            <div class="zone-label-card">
+              <span class="zone-num-badge">01</span>
+              <span class="zone-title-text">Ұшақ алаңы</span>
+              <span class="zone-action-tag">Іске қосу</span>
+              <img src="assets/checkmark.png" alt="Орындалды" class="zone-check-icon" />
+            </div>
+          </div>
+
+          <!-- АЙМАҚ 02: БАЛЫҚТАР МЕКЕНІ -->
+          <div id="zone-2" class="park-zone inactive" data-zone-id="2" role="button" tabindex="0" aria-label="2-аймақ: Балықтар мекені">
+            <div class="zone-actor-stage">
+              <div class="pond-ripple-ring"></div>
+              <div class="pond-bubbles">
+                <span class="bubble-dot b1"></span>
+                <span class="bubble-dot b2"></span>
+                <span class="bubble-dot b3"></span>
+              </div>
+              <img src="assets/fish.png" alt="Балық" class="zone-actor-img" id="actor-img-2" />
+            </div>
+            <div class="zone-label-card">
+              <span class="zone-num-badge">02</span>
+              <span class="zone-title-text">Балықтар мекені</span>
+              <span class="zone-action-tag">Іске қосу</span>
+              <img src="assets/checkmark.png" alt="Орындалды" class="zone-check-icon" />
+            </div>
+          </div>
+
+          <!-- АЙМАҚ 03: ФУТБОЛ АЛАҢЫ -->
+          <div id="zone-3" class="park-zone inactive" data-zone-id="3" role="button" tabindex="0" aria-label="3-аймақ: Футбол алаңы">
+            <div class="zone-actor-stage">
+              <div class="football-pos-markers">
+                <div class="pos-path-line"></div>
+                <div class="pos-dot-start" title="Бастапқы орны"></div>
+              </div>
+              <!-- Зерттеуші баланың допты тебетін аяқ киімі -->
+              <svg class="explorer-boot-svg" viewBox="0 0 80 80">
+                <rect x="34" y="8" width="18" height="32" rx="8" fill="#38A7E8" stroke="#FFFFFF" stroke-width="3"/>
+                <path d="M20 40 H56 C64 40 68 48 66 56 H16 C12 56 12 44 20 40 Z" fill="#FF9359" stroke="#FFFFFF" stroke-width="3"/>
+              </svg>
+              <div class="goal-stars-burst">⭐✨⭐</div>
+              <img src="assets/football.png" alt="Футбол добы" class="zone-actor-img" id="actor-img-3" />
+            </div>
+            <div class="zone-label-card">
+              <span class="zone-num-badge">03</span>
+              <span class="zone-title-text">Футбол алаңы</span>
+              <span class="zone-action-tag">Іске қосу</span>
+              <img src="assets/checkmark.png" alt="Орындалды" class="zone-check-icon" />
+            </div>
+          </div>
+
+          <!-- АЙМАҚ 04: ЖЫЛҚЫ ЖАЙЫЛЫМЫ -->
+          <div id="zone-4" class="park-zone inactive" data-zone-id="4" role="button" tabindex="0" aria-label="4-аймақ: Жылқы жайылымы">
+            <div class="zone-actor-stage">
+              <div class="horse-dust-trail">
+                <span class="dust-puff d1"></span>
+                <span class="dust-puff d2"></span>
+                <span class="dust-puff d3"></span>
+              </div>
+              <img src="assets/horse.png" alt="Жылқы" class="zone-actor-img" id="actor-img-4" />
+            </div>
+            <div class="zone-label-card">
+              <span class="zone-num-badge">04</span>
+              <span class="zone-title-text">Жылқы жайылымы</span>
+              <span class="zone-action-tag">Іске қосу</span>
+              <img src="assets/checkmark.png" alt="Орындалды" class="zone-check-icon" />
+            </div>
+          </div>
+
+          <!-- АЙМАҚ 05: СИҚЫРЛЫ ӨЗЕН -->
+          <div id="zone-5" class="park-zone inactive" data-zone-id="5" role="button" tabindex="0" aria-label="5-аймақ: Сиқырлы өзен">
+            <div class="zone-actor-stage">
+              <img src="assets/water_effect.png" alt="Сиқырлы өзен толқыны" class="zone-actor-img" id="actor-img-5" />
+            </div>
+            <div class="zone-label-card">
+              <span class="zone-num-badge">05</span>
+              <span class="zone-title-text">Сиқырлы өзен</span>
+              <span class="zone-action-tag">Іске қосу</span>
+              <img src="assets/checkmark.png" alt="Орындалды" class="zone-check-icon" />
+            </div>
+          </div>
+
+          <!-- АЙМАҚ 06: МӘШИНЕ ЖОЛЫ -->
+          <div id="zone-6" class="park-zone inactive" data-zone-id="6" role="button" tabindex="0" aria-label="6-аймақ: Мәшине жолы">
+            <div class="zone-actor-stage">
+              <div class="force-arrow-badge">КҮШ (ИТЕРУ) ➔</div>
+              <img src="assets/moti_happy.png" alt="Моти мәшинені итереді" class="moti-pusher-helper" />
+              <div class="finish-line-stars">🏁⭐✨</div>
+              <img src="assets/car.png" alt="Ойыншық мәшине" class="zone-actor-img" id="actor-img-6" />
+            </div>
+            <div class="zone-label-card">
+              <span class="zone-num-badge">06</span>
+              <span class="zone-title-text">Мәшине жолы</span>
+              <span class="zone-action-tag">Іске қосу</span>
+              <img src="assets/checkmark.png" alt="Орындалды" class="zone-check-icon" />
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ТӨМЕНГІ ПАНЕЛЬ -->
+      <footer class="bottom-bar">
+        <div class="moti-bottom-helper">
+          <img id="moti-bottom-img" src="assets/moti_idle.png" alt="Моти" class="moti-bottom-avatar" />
+          <div id="moti-bottom-speech" class="moti-bottom-bubble">
+            «Бір аймақты таңдап, сұраққа жауап бер!»
+          </div>
+        </div>
+        <div class="bottom-shortcuts">
+          <span>Пернетақта:</span>
+          <span class="kbd-tag">1</span>
+          <span class="kbd-tag">2</span>
+          <span class="kbd-tag">3</span>
+          <span>жауап таңдау</span>
+          <span>•</span>
+          <span class="kbd-tag">Esc</span>
+          <span>терезе жабу</span>
+          <span>•</span>
+          <span class="kbd-tag">Ctrl+M</span>
+          <span>мұғалім панелі</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 3. TASK MODAL (ТАПСЫРМА ТЕРЕЗЕСІ) ==================== -->
+    <div id="task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-top-row">
+          <div class="task-badge-group">
+            <span id="modal-task-num" class="task-num-pill">ТАПСЫРМА 01</span>
+            <h2 id="modal-zone-name" class="task-zone-title">Ұшақ алаңы</h2>
+          </div>
+          <button id="btn-close-task" class="btn-close-modal" type="button" title="Жабу (Esc)">✕</button>
+        </div>
+
+        <div class="task-visual-box">
+          <div class="task-hero-img-wrap">
+            <img id="modal-hero-img" src="assets/airplane.png" alt="Тапсырма суреті" class="task-hero-img" />
+          </div>
+          <div class="task-question-wrap">
+            <p id="modal-question-text" class="task-question-text">«Ұшақ қалай қозғалады?»</p>
+            <div class="task-moti-feedback-row">
+              <img id="modal-moti-img" src="assets/moti_idle.png" alt="Моти" class="task-moti-avatar" />
+              <span id="modal-moti-text" class="task-moti-text">Дұрыс жауапты таңдап, денені қозғалысқа келтір!</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="modal-answers-grid" class="answers-grid">
+          <!-- Populated dynamically with shuffled options -->
+        </div>
+
+        <div id="modal-launch-footer" class="task-launch-footer">
+          <div id="modal-explanation-text" class="explanation-text">«Дұрыс! Ұшақ әуеде ұшады.»</div>
+          <button id="btn-launch-zone" class="btn-launch-motion" type="button">
+            <span>⚡ Қозғалысты іске қос!</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. BONUS PRACTICE MODAL (ҚОСЫМША СҰРАҚТАР ТЕРЕЗЕСІ) ==================== -->
+    <div id="bonus-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-top-row">
+          <div class="task-badge-group">
+            <span id="bonus-num-pill" class="task-num-pill" style="background: linear-gradient(135deg, #A58BE8, #7C5CE0);">ҚОСЫМША СҰРАҚ 1 / 10</span>
+            <h2 class="task-zone-title">Бекіту жаттығулары</h2>
+          </div>
+          <button id="btn-close-bonus" class="btn-close-modal" type="button" title="Жабу (Esc)">✕</button>
+        </div>
+
+        <div class="task-visual-box">
+          <div class="task-hero-img-wrap">
+            <img id="bonus-moti-img" src="assets/moti_idle.png" alt="Моти" class="task-hero-img" />
+          </div>
+          <div class="task-question-wrap">
+            <p id="bonus-question-text" class="task-question-text">«Құс қалай қозғалады?»</p>
+            <div class="task-moti-feedback-row">
+              <img src="assets/star.png" alt="Жұлдыз" style="width:32px;height:32px;" />
+              <span id="bonus-feedback-text" class="task-moti-text">Біліміңді тексеріп, сұраққа жауап бер!</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="bonus-answers-grid" class="answers-grid"></div>
+
+        <div class="modal-top-row" style="margin-top: 4px;">
+          <button id="btn-bonus-shuffle" class="btn-secondary-pill" type="button">🔀 Кездейсоқ араластыру</button>
+          <button id="btn-bonus-next" class="btn-launch-motion" type="button" style="display:none;">Келесі сұрақ ➔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. FINALE CELEBRATION MODAL (ОЙЫННЫҢ ФИНАЛЫ) ==================== -->
+    <div id="finale-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card finale-card">
+        <div class="finale-hero-row">
+          <img src="assets/trophy.png" alt="Алтын кубок" class="finale-trophy-img" />
+          <img src="assets/moti_happy.png" alt="Қуанышты Моти" class="finale-moti-img" />
+        </div>
+
+        <h2 class="finale-title">«ЖАРАЙСЫҢДАР, ЖАС ЗЕРТТЕУШІЛЕР!»</h2>
+        <p class="finale-subtitle">«Қозғалыс саябағы толық іске қосылды!»</p>
+
+        <div class="finale-score-pill">6/6 аймақ іске қосылды</div>
+
+        <div class="finale-stars-row">
+          <img src="assets/star.png" alt="Жұлдыз 1" class="finale-star-icon" />
+          <img src="assets/star.png" alt="Жұлдыз 2" class="finale-star-icon" />
+          <img src="assets/star.png" alt="Жұлдыз 3" class="finale-star-icon" />
+          <img src="assets/star.png" alt="Жұлдыз 4" class="finale-star-icon" />
+          <img src="assets/star.png" alt="Жұлдыз 5" class="finale-star-icon" />
+          <img src="assets/star.png" alt="Жұлдыз 6" class="finale-star-icon" />
+        </div>
+
+        <div class="finale-moti-quote">
+          🤖 Моти: «Сендер түрлі денелердің қалай қозғалатынын анықтадыңдар!»
+        </div>
+
+        <div class="conclusions-grid">
+          <div class="conclusion-box">
+            <span>🌟 1-қорытынды</span>
+            <span>«Денелер әртүрлі қозғалады.»</span>
+          </div>
+          <div class="conclusion-box">
+            <span>📍 2-қорытынды</span>
+            <span>«Қозғалыс кезінде дененің орны өзгереді.»</span>
+          </div>
+          <div class="conclusion-box">
+            <span>💪 3-қорытынды</span>
+            <span>«Күш денені қозғалысқа келтіре алады.»</span>
+          </div>
+        </div>
+
+        <div class="finale-buttons-row">
+          <button id="btn-finale-replay" class="btn-finale-action btn-replay" type="button">🔄 Қайта ойнау</button>
+          <button id="btn-finale-bonus" class="btn-finale-action btn-bonus-open" type="button">🌟 Қосымша сұрақтар</button>
+          <button id="btn-finale-watch" class="btn-finale-action btn-watch-park" type="button">🎡 Саябақты тамашалау</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. RULES MODAL (ОЙЫН ЕРЕЖЕСІ) ==================== -->
+    <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card" style="width: min(720px, 94vw);">
+        <div class="modal-top-row">
+          <div class="task-badge-group">
+            <span class="task-num-pill">НҰСҚАУЛЫҚ</span>
+            <h2 class="task-zone-title">Ойын ережесі</h2>
+          </div>
+          <button id="btn-close-rules" class="btn-close-modal" type="button">✕</button>
+        </div>
+        <div class="task-visual-box" style="flex-direction: column; align-items: flex-start; gap: 12px;">
+          <p style="font-size: 1.12rem; font-weight: 800;">1. Саябақ картасындағы тоқтап тұрған 6 аймақтың бірін таңдап бас.</p>
+          <p style="font-size: 1.12rem; font-weight: 800;">2. Ашылған терезедегі сұрақты оқып, 3 жауаптың ішінен дұрысын таңда (тышқанмен, сенсорлық экранмен немесе 1, 2, 3 пернелерімен).</p>
+          <p style="font-size: 1.12rem; font-weight: 800;">3. Дұрыс жауап берген соң «Қозғалысты іске қос!» батырмасын басып, дененің қалай қозғалатынын тамашала және алтын жұлдыз жина!</p>
+          <p style="font-size: 1.12rem; font-weight: 800;">4. Барлық 6 аймақты іске қосқанда саябақ толық жанданып, мерекелік кубок пен қосымша сұрақтар ашылады!</p>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button id="btn-ok-rules" class="btn-launch-motion" type="button">Түсінікті! 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 7. TEACHER PANEL MODAL (МҰҒАЛІМ ПАНЕЛІ) ==================== -->
+    <div id="teacher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card teacher-card">
+        <div class="modal-top-row">
+          <div class="task-badge-group">
+            <span class="task-num-pill" style="background: var(--purple);">МҰҒАЛІМ ПАНЕЛІ (Ctrl+M)</span>
+            <h2 class="task-zone-title">Сабақты басқару және нәтижелер</h2>
+          </div>
+          <button id="btn-close-teacher" class="btn-close-modal" type="button">✕</button>
+        </div>
+
+        <!-- Нәтиже көрсеткіштері -->
+        <div class="stats-cards-grid">
+          <div class="stat-box">
+            <div id="stat-completed" class="stat-val">0 / 6</div>
+            <div class="stat-lbl">Аяқталған тапсырмалар</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-first-try" class="stat-val">0</div>
+            <div class="stat-lbl">Алғашқы әрекетте дұрыс</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-wrong-count" class="stat-val">0</div>
+            <div class="stat-lbl">Қате әрекеттер саны</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-elapsed-time" class="stat-val">00:00</div>
+            <div class="stat-lbl">Жұмсалған уақыт</div>
+          </div>
+        </div>
+
+        <div class="teacher-grid">
+          <div class="teacher-section">
+            <div class="teacher-sec-title">⚙️ Ойын баптаулары</div>
+            <div class="teacher-row">
+              <span>Дыбыс жүйесі:</span>
+              <button id="btn-teacher-sound" class="btn-secondary-pill" type="button" style="padding: 6px 14px;">🔊 Қосулы</button>
+            </div>
+            <div class="teacher-row">
+              <span>Анимация жылдамдығы:</span>
+              <div class="seg-control" id="speed-control-group">
+                <button class="seg-btn" data-speed="0.75" type="button">Баяу</button>
+                <button class="seg-btn active" data-speed="1" type="button">Қалыпты</button>
+                <button class="seg-btn" data-speed="1.5" type="button">Жылдам</button>
+              </div>
+            </div>
+            <div class="teacher-row">
+              <span>Дұрыс жауаптарды көрсету:</span>
+              <button id="btn-teacher-hints" class="btn-secondary-pill" type="button" style="padding: 6px 14px;">Өшірулі</button>
+            </div>
+          </div>
+
+          <div class="teacher-section">
+            <div class="teacher-sec-title">⏱️ Таймер және режимдер</div>
+            <div class="teacher-row">
+              <span>Таймерді қосу/өшіру:</span>
+              <button id="btn-teacher-timer" class="btn-secondary-pill" type="button" style="padding: 6px 14px;">Өшірулі</button>
+            </div>
+            <div class="teacher-row">
+              <span>Ойын уақыты:</span>
+              <div class="seg-control" id="timer-minutes-group">
+                <button class="seg-btn active" data-mins="3" type="button">3 мин</button>
+                <button class="seg-btn" data-mins="4" type="button">4 мин</button>
+                <button class="seg-btn" data-mins="5" type="button">5 мин</button>
+              </div>
+            </div>
+            <div class="teacher-row">
+              <span>Ойын режимі:</span>
+              <div class="seg-control">
+                <button id="btn-mode-main" class="seg-btn active" type="button">Негізгі (6 аймақ)</button>
+                <button id="btn-mode-bonus" class="seg-btn" type="button">Қосымша сұрақтар (10)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-top-row" style="margin-top: 4px; flex-wrap: wrap;">
+          <button id="btn-teacher-restart" class="btn-secondary-pill" type="button" style="border-color: var(--wrong); color: #B83232;">🔄 Ойынды қайта бастау</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-teacher-unlock-all" class="btn-secondary-pill" type="button">✨ Барлық 6 аймақты іске қосу (Демо)</button>
+            <button id="btn-teacher-csv" class="btn-launch-motion" type="button" style="padding: 10px 22px; font-size: 1rem;">📥 Нәтижені CSV форматында сақтау</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ОЙЫН ДЕРЕКТЕРІ: НЕГІЗГІ 6 ТАПСЫРМА ЖӘНЕ 10 ҚОСЫМША СҰРАҚ
+       ========================================================================= */
+    const MAIN_TASKS = [
+      {
+        id: 1,
+        numStr: "ТАПСЫРМА 01",
+        zoneTitle: "Ұшақ алаңы",
+        image: "assets/airplane.png",
+        question: "«Ұшақ қалай қозғалады?»",
+        options: [
+          { text: "Ұшады.", icon: "✈️", isCorrect: true },
+          { text: "Жүзеді.", icon: "🌊", isCorrect: false },
+          { text: "Секіреді.", icon: "🦘", isCorrect: false }
+        ],
+        explanation: "«Дұрыс! Ұшақ әуеде ұшады.»",
+        soundType: "airplane"
+      },
+      {
+        id: 2,
+        numStr: "ТАПСЫРМА 02",
+        zoneTitle: "Балықтар мекені",
+        image: "assets/fish.png",
+        question: "«Балық қалай қозғалады?»",
+        options: [
+          { text: "Жүгіреді.", icon: "🏃", isCorrect: false },
+          { text: "Жүзеді.", icon: "🐟", isCorrect: true },
+          { text: "Ұшады.", icon: "🦅", isCorrect: false }
+        ],
+        explanation: "«Жарайсың! Балық суда жүзеді.»",
+        soundType: "water"
+      },
+      {
+        id: 3,
+        numStr: "ТАПСЫРМА 03",
+        zoneTitle: "Футбол алаңы",
+        image: "assets/football.png",
+        question: "«Допты тепкенде ол қалай қозғалады?»",
+        options: [
+          { text: "Домалайды.", icon: "⚽", isCorrect: true },
+          { text: "Жүреді.", icon: "🚶", isCorrect: false },
+          { text: "Жүзеді.", icon: "🏊", isCorrect: false }
+        ],
+        explanation: "«Керемет! Допты тепкенде ол домалай алады.»",
+        soundType: "ball"
+      },
+      {
+        id: 4,
+        numStr: "ТАПСЫРМА 04",
+        zoneTitle: "Жылқы жайылымы",
+        image: "assets/horse.png",
+        question: "«Жылқы қалай қозғалады?»",
+        options: [
+          { text: "Ұшады.", icon: "☁️", isCorrect: false },
+          { text: "Шабады.", icon: "🐎", isCorrect: true },
+          { text: "Жүзеді.", icon: "🐠", isCorrect: false }
+        ],
+        explanation: "«Дұрыс! Жылқы шабады.»",
+        soundType: "horse"
+      },
+      {
+        id: 5,
+        numStr: "ТАПСЫРМА 05",
+        zoneTitle: "Сиқырлы өзен",
+        image: "assets/water_effect.png",
+        question: "«Өзен суы қалай қозғалады?»",
+        options: [
+          { text: "Секіреді.", icon: "🐸", isCorrect: false },
+          { text: "Шабады.", icon: "🐎", isCorrect: false },
+          { text: "Ағады.", icon: "🌊", isCorrect: true }
+        ],
+        explanation: "«Тамаша! Өзен суы ағады.»",
+        soundType: "water"
+      },
+      {
+        id: 6,
+        numStr: "ТАПСЫРМА 06",
+        zoneTitle: "Мәшине жолы",
+        image: "assets/car.png",
+        question: "«Ойыншық мәшинені қалай қозғалысқа келтіреміз?»",
+        options: [
+          { text: "Оған қараймыз.", icon: "👀", isCorrect: false },
+          { text: "Оны итереміз.", icon: "🫸", isCorrect: true },
+          { text: "Оны бояймыз.", icon: "🎨", isCorrect: false }
+        ],
+        explanation: "«Дұрыс! Итеру арқылы мәшинеге күш түсіреміз.»",
+        soundType: "car"
+      }
+    ];
+
+    const BONUS_QUESTIONS = [
+      {
+        q: "Құс қалай қозғалады?",
+        options: [
+          { text: "Ұшады.", icon: "🐦", isCorrect: true },
+          { text: "Жүзеді.", icon: "🐟", isCorrect: false },
+          { text: "Домалайды.", icon: "⚽", isCorrect: false }
+        ],
+        exp: "Дұрыс! Құс қанатын қағып, әуеде ұшады."
+      },
+      {
+        q: "Адам қалай қозғалады?",
+        options: [
+          { text: "Жүреді.", icon: "🚶", isCorrect: true },
+          { text: "Ұшады.", icon: "🦅", isCorrect: false },
+          { text: "Ағады.", icon: "🌊", isCorrect: false }
+        ],
+        exp: "Жарайсың! Адам аяғымен жүреді және жүгіреді."
+      },
+      {
+        q: "Қоян қалай қозғалады?",
+        options: [
+          { text: "Секіреді.", icon: "🐇", isCorrect: true },
+          { text: "Ұшады.", icon: "✈️", isCorrect: false },
+          { text: "Ағады.", icon: "💧", isCorrect: false }
+        ],
+        exp: "Тамаша! Қоян секіріп қозғалады."
+      },
+      {
+        q: "Шана қар үстімен қалай қозғалады?",
+        options: [
+          { text: "Сырғанайды.", icon: "🛷", isCorrect: true },
+          { text: "Секіреді.", icon: "🐸", isCorrect: false },
+          { text: "Ұшады.", icon: "🚁", isCorrect: false }
+        ],
+        exp: "Керемет! Шана қар үстімен сырғанайды."
+      },
+      {
+        q: "Жұмсақ ойыншық қонжық өздігінен қозғала ма?",
+        options: [
+          { text: "Жоқ.", icon: "🧸", isCorrect: true },
+          { text: "Иә, өзі ұшады.", icon: "🦅", isCorrect: false },
+          { text: "Иә, өзі жүзеді.", icon: "🏊", isCorrect: false }
+        ],
+        exp: "Дұрыс! Ойыншық қонжық — жансыз дене, ол өздігінен қозғалмайды."
+      },
+      {
+        q: "Мәшине жүргенде дөңгелектері не істейді?",
+        options: [
+          { text: "Айналады.", icon: "🛞", isCorrect: true },
+          { text: "Секіреді.", icon: "🦘", isCorrect: false },
+          { text: "Ұшады.", icon: "🎈", isCorrect: false }
+        ],
+        exp: "Жарайсың! Мәшине қозғалғанда оның дөңгелектері айналады."
+      },
+      {
+        q: "Шананы қалай қозғалысқа келтіруге болады?",
+        options: [
+          { text: "Тарту арқылы.", icon: "🪢", isCorrect: true },
+          { text: "Қарау арқылы.", icon: "👀", isCorrect: false },
+          { text: "Тыңдау арқылы.", icon: "👂", isCorrect: false }
+        ],
+        exp: "Дұрыс! Шананы тарту немесе итеру арқылы қозғалысқа келтіреміз."
+      },
+      {
+        q: "Допты итергенде не өзгереді?",
+        options: [
+          { text: "Оның орны.", icon: "📍", isCorrect: true },
+          { text: "Оның түсі.", icon: "🎨", isCorrect: false },
+          { text: "Оның материалы.", icon: "🧱", isCorrect: false }
+        ],
+        exp: "Керемет! Қозғалыс кезінде дененің орны өзгереді."
+      },
+      {
+        q: "Дененің орны өзгерсе, ол не істеді?",
+        options: [
+          { text: "Қозғалды.", icon: "🚀", isCorrect: true },
+          { text: "Тоқтап тұрды.", icon: "🛑", isCorrect: false },
+          { text: "Ұйықтады.", icon: "😴", isCorrect: false }
+        ],
+        exp: "Тамаша! Дене орын ауыстырса, демек ол қозғалды."
+      },
+      {
+        q: "Қозғалып бара жатқан бала мен мәшинеге ортақ не бар?",
+        options: [
+          { text: "Екеуі де орын ауыстырады.", icon: "🔄", isCorrect: true },
+          { text: "Екеуі де ұшады.", icon: "✈️", isCorrect: false },
+          { text: "Екеуі де суда жүзеді.", icon: "🐟", isCorrect: false }
+        ],
+        exp: "Дұрыс! Қозғалған денелердің барлығы орын ауыстырады."
+      }
+    ];
+
+    const ENCOURAGEMENTS = [
+      "«Тағы бір ойланып көр!»",
+      "«Қайта байқап көр!»",
+      "«Сенің қолыңнан келеді!»",
+      "«Суретке мұқият қара!»"
+    ];
+
+    /* Sprite frames for natural multi-frame movement of fish tail & horse legs */
+    const HORSE_FRAMES = [
+      "animations/horse_gallop_1.png",
+      "animations/horse_gallop_2.png",
+      "animations/horse_gallop_3.png",
+      "animations/horse_gallop_4.png"
+    ];
+    const FISH_FRAMES = [
+      "animations/fish_swim_1.png",
+      "animations/fish_swim_2.png",
+      "animations/fish_swim_3.png",
+      "animations/fish_swim_4.png"
+    ];
+
+    /* =========================================================================
+       2. ОФЛАЙН ДЫБЫСТЫҚ ЖҮЙЕ (WEB AUDIO API SYNTHESIZER)
+       ========================================================================= */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, duration, type = "sine", vol = 0.18, delay = 0, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+
+      click() {
+        this.playTone(620, 0.07, "sine", 0.14, 0, 780);
+      },
+
+      correct() {
+        this.playTone(523.25, 0.14, "triangle", 0.2, 0);
+        this.playTone(659.25, 0.14, "triangle", 0.2, 0.11);
+        this.playTone(783.99, 0.24, "triangle", 0.22, 0.22);
+      },
+
+      wrong() {
+        this.playTone(310, 0.16, "sine", 0.16, 0, 260);
+        this.playTone(250, 0.22, "sine", 0.15, 0.14, 210);
+      },
+
+      star() {
+        this.playTone(784, 0.1, "sine", 0.18, 0);
+        this.playTone(987.77, 0.1, "sine", 0.18, 0.08);
+        this.playTone(1318.5, 0.26, "sine", 0.2, 0.16);
+      },
+
+      airplane() {
+        this.playTone(190, 0.85, "sawtooth", 0.07, 0, 420);
+        this.playTone(380, 0.85, "triangle", 0.09, 0.1, 640);
+      },
+
+      water() {
+        [440, 587, 659, 880, 1046].forEach((f, i) => {
+          this.playTone(f, 0.18, "sine", 0.11, i * 0.09, f * 1.15);
+        });
+      },
+
+      ball() {
+        this.playTone(160, 0.14, "sine", 0.24, 0, 75);
+        this.playTone(523.25, 0.18, "triangle", 0.16, 0.35);
+        this.playTone(783.99, 0.25, "triangle", 0.18, 0.48);
+      },
+
+      horse() {
+        [0, 0.12, 0.28, 0.4, 0.56, 0.68].forEach((d, idx) => {
+          this.playTone(idx % 2 === 0 ? 220 : 175, 0.07, "triangle", 0.16, d, 110);
+        });
+      },
+
+      car() {
+        this.playTone(140, 0.45, "sawtooth", 0.08, 0, 320);
+        this.playTone(280, 0.5, "triangle", 0.1, 0.35, 520);
+      },
+
+      victory() {
+        const melody = [
+          [523.25, 0.15, 0],
+          [659.25, 0.15, 0.15],
+          [783.99, 0.15, 0.30],
+          [1046.5, 0.32, 0.45],
+          [783.99, 0.15, 0.80],
+          [1046.5, 0.45, 0.96]
+        ];
+        melody.forEach(([f, dur, del]) => {
+          this.playTone(f, dur, "triangle", 0.22, del);
+        });
+      }
+    };
+
+    /* =========================================================================
+       3. ОЙЫН КҮЙІ ЖӘНЕ LOCALSTORAGE САҚТАУ
+       ========================================================================= */
+    const STORAGE_KEY = "kozgalys_sayabagy_state_v1";
+
+    const state = {
+      completedZones: [],       // [1, 2, ...]
+      zoneAttempts: {},         // { 1: { wrong: 0, completed: false }, ... }
+      stars: 0,
+      wrongTotal: 0,
+      firstTryCorrectTotal: 0,
+      activeTaskId: null,
+      activeShuffledOptions: [],
+      taskAnsweredCorrectly: false,
+      isAnimating: false,
+      soundEnabled: true,
+      animSpeed: 1,
+      showTeacherHints: false,
+      timerEnabled: false,
+      timerMinutes: 3,
+      timerRemainingSec: 180,
+      elapsedSec: 0,
+      gameStartedAt: null,
+      bonusOrder: [],
+      bonusIndex: 0,
+      bonusAnswered: false,
+      bonusShuffledOptions: []
+    };
+
+    function initZoneAttempts() {
+      MAIN_TASKS.forEach(t => {
+        if (!state.zoneAttempts[t.id]) {
+          state.zoneAttempts[t.id] = { wrong: 0, completed: false };
+        }
+      });
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          completedZones: state.completedZones,
+          zoneAttempts: state.zoneAttempts,
+          stars: state.stars,
+          wrongTotal: state.wrongTotal,
+          firstTryCorrectTotal: state.firstTryCorrectTotal,
+          elapsedSec: state.elapsedSec,
+          soundEnabled: state.soundEnabled,
+          animSpeed: state.animSpeed
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage restrictions in sandboxed environments
+      }
+    }
+
+    function loadState() {
+      initZoneAttempts();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.completedZones)) {
+          state.completedZones = parsed.completedZones;
+        }
+        if (parsed.zoneAttempts && typeof parsed.zoneAttempts === "object") {
+          state.zoneAttempts = parsed.zoneAttempts;
+        }
+        state.stars = Number(parsed.stars) || state.completedZones.length;
+        state.wrongTotal = Number(parsed.wrongTotal) || 0;
+        state.firstTryCorrectTotal = Number(parsed.firstTryCorrectTotal) || 0;
+        state.elapsedSec = Number(parsed.elapsedSec) || 0;
+        if (typeof parsed.soundEnabled === "boolean") {
+          state.soundEnabled = parsed.soundEnabled;
+          SoundFX.enabled = state.soundEnabled;
+        }
+        if (parsed.animSpeed) {
+          state.animSpeed = Number(parsed.animSpeed) || 1;
+          document.documentElement.style.setProperty("--anim-speed", String(state.animSpeed));
+        }
+      } catch (e) {
+        initZoneAttempts();
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       4. ИНТЕРФЕЙСТІ ЖАҢАРТУ ЖӘНЕ Спрайт АНИМАЦИЯСЫ
+       ========================================================================= */
+    let spriteInterval = null;
+    let spriteTick = 0;
+    let clockInterval = null;
+
+    function startSpriteLoop() {
+      if (spriteInterval) clearInterval(spriteInterval);
+      spriteInterval = setInterval(() => {
+        spriteTick = (spriteTick + 1) % 4;
+        if (state.completedZones.includes(2)) {
+          const fishImg = document.getElementById("actor-img-2");
+          if (fishImg) fishImg.src = FISH_FRAMES[spriteTick];
+        }
+        if (state.completedZones.includes(4)) {
+          const horseImg = document.getElementById("actor-img-4");
+          if (horseImg) horseImg.src = HORSE_FRAMES[spriteTick];
+        }
+      }, 150);
+    }
+
+    function startClockLoop() {
+      if (clockInterval) clearInterval(clockInterval);
+      clockInterval = setInterval(() => {
+        const homeHidden = document.getElementById("home-screen").classList.contains("hidden-screen");
+        if (!homeHidden) return;
+
+        if (state.completedZones.length < 6) {
+          state.elapsedSec += 1;
+        }
+
+        if (state.timerEnabled && state.timerRemainingSec > 0 && state.completedZones.length < 6) {
+          state.timerRemainingSec -= 1;
+          updateTimerDisplay();
+          if (state.timerRemainingSec === 0) {
+            setBottomMoti("thinking", "«Уақыт аяқталды! Қалған аймақтарды бірге іске қосайық!»");
+          }
+        }
+        updateTeacherStatsUI();
+      }, 1000);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function updateTimerDisplay() {
+      const pill = document.getElementById("timer-display");
+      const val = document.getElementById("timer-val");
+      if (state.timerEnabled) {
+        pill.classList.add("visible");
+        val.textContent = formatTime(state.timerRemainingSec);
+      } else {
+        pill.classList.remove("visible");
+      }
+    }
+
+    function setBottomMoti(emotion, text) {
+      const img = document.getElementById("moti-bottom-img");
+      const bubble = document.getElementById("moti-bottom-speech");
+      const map = {
+        idle: "assets/moti_idle.png",
+        happy: "assets/moti_happy.png",
+        thinking: "assets/moti_thinking.png",
+        sad: "assets/moti_sad.png"
+      };
+      if (img) img.src = map[emotion] || map.idle;
+      if (bubble && text) bubble.textContent = text;
+    }
+
+    function syncMainUI() {
+      const count = state.completedZones.length;
+      document.getElementById("progress-text").textContent = `Іске қосылған аймақтар: ${count}/6`;
+      document.getElementById("star-count-text").textContent = String(state.stars);
+
+      // Update 6 progress segments
+      document.querySelectorAll("#progress-bar-segments .prog-seg").forEach((seg, idx) => {
+        if (idx < count) {
+          seg.classList.add("active");
+        } else {
+          seg.classList.remove("active");
+        }
+      });
+
+      // Update 6 zones on map
+      const parkBoard = document.getElementById("park-board");
+      MAIN_TASKS.forEach(task => {
+        const zoneEl = document.getElementById(`zone-${task.id}`);
+        if (!zoneEl) return;
+        const isDone = state.completedZones.includes(task.id);
+        zoneEl.classList.toggle("active", isDone);
+        zoneEl.classList.toggle("inactive", !isDone);
+        if (!isDone) {
+          const actorImg = document.getElementById(`actor-img-${task.id}`);
+          if (actorImg && actorImg.src !== task.image) {
+            actorImg.src = task.image;
+          }
+        }
+      });
+
+      if (state.completedZones.includes(5)) {
+        parkBoard.classList.add("river-active");
+      } else {
+        parkBoard.classList.remove("river-active");
+      }
+
+      // Show top bonus & finale buttons once all 6 zones are completed
+      const bonusBtn = document.getElementById("btn-top-bonus");
+      const finaleBtn = document.getElementById("btn-top-finale");
+      if (count === 6) {
+        bonusBtn.style.display = "inline-flex";
+        finaleBtn.style.display = "inline-flex";
+      } else {
+        bonusBtn.style.display = "none";
+        finaleBtn.style.display = "none";
+      }
+
+      // Sound button labels
+      const soundLabelHome = state.soundEnabled ? "🔊 Дыбыс: Қосулы" : "🔇 Дыбыс: Өшірулі";
+      const soundLabelTop = state.soundEnabled ? "🔊 Дыбыс" : "🔇 Дыбыс";
+      document.getElementById("btn-home-sound").textContent = soundLabelHome;
+      document.getElementById("btn-top-sound").textContent = soundLabelTop;
+      document.getElementById("btn-teacher-sound").textContent = state.soundEnabled ? "🔊 Қосулы" : "🔇 Өшірулі";
+
+      updateTeacherStatsUI();
+    }
+
+    /* =========================================================================
+       5. ТАПСЫРМА ТЕРЕЗЕСІНІҢ МЕХАНИКАСЫ (10, 12, 13-БӨЛІМДЕР)
+       ========================================================================= */
+    function openTaskModal(zoneId) {
+      if (state.isAnimating) return;
+      const task = MAIN_TASKS.find(t => t.id === zoneId);
+      if (!task) return;
+
+      SoundFX.click();
+      state.activeTaskId = task.id;
+      state.taskAnsweredCorrectly = false;
+      state.activeShuffledOptions = shuffleArray(task.options);
+
+      document.getElementById("modal-task-num").textContent = task.numStr;
+      document.getElementById("modal-zone-name").textContent = task.zoneTitle;
+      document.getElementById("modal-hero-img").src = task.image;
+      document.getElementById("modal-question-text").textContent = task.question;
+      document.getElementById("modal-moti-img").src = "assets/moti_idle.png";
+
+      const alreadyCompleted = state.completedZones.includes(task.id);
+      if (alreadyCompleted) {
+        document.getElementById("modal-moti-text").textContent = "Бұл аймақ іске қосылған! Сұрақты қайталап көруіңе болады.";
+      } else {
+        document.getElementById("modal-moti-text").textContent = "Дұрыс жауапты таңдап, денені қозғалысқа келтір!";
+      }
+
+      document.getElementById("modal-launch-footer").classList.remove("visible");
+
+      renderTaskAnswerButtons();
+      document.getElementById("task-modal").classList.remove("hidden");
+    }
+
+    function renderTaskAnswerButtons() {
+      const grid = document.getElementById("modal-answers-grid");
+      grid.innerHTML = "";
+
+      state.activeShuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "answer-btn";
+        if (state.showTeacherHints && opt.isCorrect) {
+          btn.classList.add("teacher-hint-mark");
+        }
+        btn.innerHTML = `
+          <span class="ans-key-num">${idx + 1}</span>
+          <span class="ans-icon-emoji">${opt.icon}</span>
+          <span>${opt.text}</span>
+          <img src="assets/checkmark.png" alt="Дұрыс" class="ans-check-img" />
+        `;
+        btn.addEventListener("click", () => handleTaskAnswerSelect(idx, btn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleTaskAnswerSelect(optionIndex, btnEl) {
+      if (state.taskAnsweredCorrectly || state.isAnimating) return;
+      const opt = state.activeShuffledOptions[optionIndex];
+      if (!opt) return;
+
+      const task = MAIN_TASKS.find(t => t.id === state.activeTaskId);
+      const buttons = document.querySelectorAll("#modal-answers-grid .answer-btn");
+      const targetBtn = btnEl || buttons[optionIndex];
+      if (!targetBtn) return;
+
+      initZoneAttempts();
+      const attemptRecord = state.zoneAttempts[task.id];
+
+      if (opt.isCorrect) {
+        // ДҰРЫС ЖАУАП МЕХАНИКАСЫ
+        state.taskAnsweredCorrectly = true;
+        SoundFX.correct();
+
+        targetBtn.classList.remove("wrong-choice");
+        targetBtn.classList.add("correct-choice");
+        buttons.forEach(b => { b.disabled = true; });
+
+        document.getElementById("modal-moti-img").src = "assets/moti_happy.png";
+        document.getElementById("modal-moti-text").textContent = "Тамаша! Енді төмендегі батырманы басып, қозғалысты іске қос!";
+        document.getElementById("modal-explanation-text").textContent = task.explanation;
+        document.getElementById("modal-launch-footer").classList.add("visible");
+
+        // Record first-try accuracy if this zone wasn't completed before
+        if (!state.completedZones.includes(task.id) && !attemptRecord.completed) {
+          if (attemptRecord.wrong === 0) {
+            state.firstTryCorrectTotal += 1;
+          }
+          attemptRecord.completed = true;
+        }
+        saveState();
+      } else {
+        // ҚАТЕ ЖАУАП МЕХАНИКАСЫ
+        SoundFX.wrong();
+        if (!state.completedZones.includes(task.id)) {
+          attemptRecord.wrong += 1;
+          state.wrongTotal += 1;
+          saveState();
+        }
+
+        targetBtn.classList.remove("wrong-choice");
+        void targetBtn.offsetWidth; // trigger reflow for shake animation
+        targetBtn.classList.add("wrong-choice");
+
+        setTimeout(() => {
+          if (!state.taskAnsweredCorrectly) {
+            targetBtn.classList.remove("wrong-choice");
+          }
+        }, 750);
+
+        const supportMsg = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+        document.getElementById("modal-moti-img").src = (attemptRecord.wrong % 2 === 1)
+          ? "assets/moti_thinking.png"
+          : "assets/moti_sad.png";
+        document.getElementById("modal-moti-text").textContent = supportMsg;
+      }
+      updateTeacherStatsUI();
+    }
+
+    function launchZoneAnimation() {
+      if (!state.taskAnsweredCorrectly || state.isAnimating) return;
+      const zoneId = state.activeTaskId;
+      const task = MAIN_TASKS.find(t => t.id === zoneId);
+      if (!task) return;
+
+      state.isAnimating = true;
+      document.getElementById("task-modal").classList.add("hidden");
+
+      const isFirstTimeForZone = !state.completedZones.includes(zoneId);
+      if (isFirstTimeForZone) {
+        state.completedZones.push(zoneId);
+        state.stars += 1;
+        saveState();
+      }
+
+      // Play zone-specific scientific sound effect
+      if (task.soundType === "airplane") SoundFX.airplane();
+      else if (task.soundType === "water") SoundFX.water();
+      else if (task.soundType === "ball") SoundFX.ball();
+      else if (task.soundType === "horse") SoundFX.horse();
+      else if (task.soundType === "car") SoundFX.car();
+
+      const zoneEl = document.getElementById(`zone-${zoneId}`);
+      if (zoneEl) {
+        zoneEl.classList.remove("inactive");
+        zoneEl.classList.add("active", "just-activated");
+        if (zoneId === 1) {
+          zoneEl.classList.add("taking-off");
+          setTimeout(() => zoneEl.classList.remove("taking-off"), 2150);
+        }
+        setTimeout(() => zoneEl.classList.remove("just-activated"), 1800);
+      }
+
+      if (zoneId === 5) {
+        document.getElementById("park-board").classList.add("river-active");
+      }
+
+      setBottomMoti("happy", task.explanation);
+
+      if (isFirstTimeForZone && zoneEl) {
+        flyGoldenStarToTop(zoneEl, () => {
+          SoundFX.star();
+          syncMainUI();
+        });
+      } else {
+        syncMainUI();
+      }
+
+      // Allow the 2.2-second zone movement animation to shine before unlocking inputs or showing Finale
+      setTimeout(() => {
+        state.isAnimating = false;
+        if (state.completedZones.length === 6 && isFirstTimeForZone) {
+          openFinaleModal();
+        } else if (state.completedZones.length < 6) {
+          setBottomMoti("idle", `«Жарайсың! Енді келесі аймақты таңдап, іске қосайық! (${state.completedZones.length}/6)»`);
+        }
+      }, 2200);
+    }
+
+    function flyGoldenStarToTop(sourceEl, onComplete) {
+      const rect = sourceEl.getBoundingClientRect();
+      const targetEl = document.getElementById("star-counter-target");
+      const targetRect = targetEl.getBoundingClientRect();
+
+      const star = document.createElement("img");
+      star.src = "assets/star.png";
+      star.className = "flying-star";
+      star.style.left = `${rect.left + rect.width / 2 - 24}px`;
+      star.style.top = `${rect.top + rect.height / 2 - 24}px`;
+      star.style.transform = "scale(1.35) rotate(0deg)";
+      document.body.appendChild(star);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          star.style.left = `${targetRect.left + 10}px`;
+          star.style.top = `${targetRect.top + 6}px`;
+          star.style.transform = "scale(0.65) rotate(360deg)";
+        });
+      });
+
+      setTimeout(() => {
+        star.remove();
+        if (onComplete) onComplete();
+      }, 950);
+    }
+
+    /* =========================================================================
+       6. ҚОСЫМША СҰРАҚТАР ҚОРЫ (14-БӨЛІМ)
+       ========================================================================= */
+    function openBonusModal() {
+      SoundFX.click();
+      state.bonusOrder = shuffleArray(BONUS_QUESTIONS.map((_, idx) => idx));
+      state.bonusIndex = 0;
+      renderCurrentBonusQuestion();
+      document.getElementById("bonus-modal").classList.remove("hidden");
+    }
+
+    function renderCurrentBonusQuestion() {
+      state.bonusAnswered = false;
+      const qIdx = state.bonusOrder[state.bonusIndex];
+      const item = BONUS_QUESTIONS[qIdx];
+      state.bonusShuffledOptions = shuffleArray(item.options);
+
+      document.getElementById("bonus-num-pill").textContent = `ҚОСЫМША СҰРАҚ ${state.bonusIndex + 1} / ${BONUS_QUESTIONS.length}`;
+      document.getElementById("bonus-question-text").textContent = `«${item.q}»`;
+      document.getElementById("bonus-moti-img").src = "assets/moti_idle.png";
+      document.getElementById("bonus-feedback-text").textContent = "Біліміңді тексеріп, сұраққа жауап бер!";
+      document.getElementById("btn-bonus-next").style.display = "none";
+
+      const grid = document.getElementById("bonus-answers-grid");
+      grid.innerHTML = "";
+      state.bonusShuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "answer-btn";
+        if (state.showTeacherHints && opt.isCorrect) {
+          btn.classList.add("teacher-hint-mark");
+        }
+        btn.innerHTML = `
+          <span class="ans-key-num">${idx + 1}</span>
+          <span class="ans-icon-emoji">${opt.icon}</span>
+          <span>${opt.text}</span>
+          <img src="assets/checkmark.png" alt="Дұрыс" class="ans-check-img" />
+        `;
+        btn.addEventListener("click", () => handleBonusAnswerSelect(idx, btn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleBonusAnswerSelect(optionIndex, btnEl) {
+      if (state.bonusAnswered) return;
+      const opt = state.bonusShuffledOptions[optionIndex];
+      if (!opt) return;
+
+      const qIdx = state.bonusOrder[state.bonusIndex];
+      const item = BONUS_QUESTIONS[qIdx];
+      const buttons = document.querySelectorAll("#bonus-answers-grid .answer-btn");
+      const targetBtn = btnEl || buttons[optionIndex];
+      if (!targetBtn) return;
+
+      if (opt.isCorrect) {
+        state.bonusAnswered = true;
+        SoundFX.correct();
+        targetBtn.classList.remove("wrong-choice");
+        targetBtn.classList.add("correct-choice");
+        buttons.forEach(b => { b.disabled = true; });
+        document.getElementById("bonus-moti-img").src = "assets/moti_happy.png";
+        document.getElementById("bonus-feedback-text").textContent = item.exp;
+        document.getElementById("btn-bonus-next").style.display = "inline-flex";
+      } else {
+        SoundFX.wrong();
+        targetBtn.classList.remove("wrong-choice");
+        void targetBtn.offsetWidth;
+        targetBtn.classList.add("wrong-choice");
+        setTimeout(() => {
+          if (!state.bonusAnswered) targetBtn.classList.remove("wrong-choice");
+        }, 700);
+        document.getElementById("bonus-moti-img").src = "assets/moti_thinking.png";
+        document.getElementById("bonus-feedback-text").textContent = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+      }
+    }
+
+    /* =========================================================================
+       7. ФИНАЛ ЖӘНЕ МЕРЕКЕЛІК КОНФЕТТИ АНИМАЦИЯСЫ (15-БӨЛІМ)
+       ========================================================================= */
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function startConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#FFD54F", "#38A7E8", "#59C68A", "#FF9359", "#A58BE8", "#FFBD4A"];
+      confettiParticles = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.2 + Math.random() * 3.2,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2,
+        vrot: -0.08 + Math.random() * 0.16
+      }));
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+      function renderFrame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById("confetti-canvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function openFinaleModal() {
+      SoundFX.victory();
+      startConfetti();
+      setBottomMoti("happy", "«ЖАРАЙСЫҢДАР, ЖАС ЗЕРТТЕУШІЛЕР! Қозғалыс саябағы толық іске қосылды!»");
+      document.getElementById("finale-modal").classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       8. МҰҒАЛІМ ПАНЕЛІ ЖӘНЕ CSV ЭКСПОРТ (17-БӨЛІМ)
+       ========================================================================= */
+    function updateTeacherStatsUI() {
+      document.getElementById("stat-completed").textContent = `${state.completedZones.length} / 6`;
+      document.getElementById("stat-first-try").textContent = String(state.firstTryCorrectTotal);
+      document.getElementById("stat-wrong-count").textContent = String(state.wrongTotal);
+      document.getElementById("stat-elapsed-time").textContent = formatTime(state.elapsedSec);
+    }
+
+    function exportResultsCSV() {
+      SoundFX.click();
+      const rows = [
+        ["Көрсеткіш", "Мәні"],
+        ["Ойын атауы", "Қозғалыс саябағын іске қос!"],
+        ["Пәні және сыныбы", "Жаратылыстану, 1-сынып, 14-сабақ (1.5.1.1)"],
+        ["Аяқталған тапсырмалар саны", `${state.completedZones.length}/6`],
+        ["Алғашқы әрекетте берілген дұрыс жауаптар саны", String(state.firstTryCorrectTotal)],
+        ["Қате әрекеттер саны", String(state.wrongTotal)],
+        ["Ойынға жұмсалған уақыт", formatTime(state.elapsedSec)],
+        [],
+        ["Аймақ №", "Аймақ атауы", "Күйі", "Қате әрекеттер саны"]
+      ];
+
+      MAIN_TASKS.forEach(t => {
+        const rec = state.zoneAttempts[t.id] || { wrong: 0 };
+        const isDone = state.completedZones.includes(t.id) ? "Іске қосылды" : "Орындалмады";
+        rows.push([String(t.id), t.zoneTitle, isDone, String(rec.wrong)]);
+      });
+
+      const csvContent = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "14_Kozgalys_Sayabagy_Natizhe.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function restartGame() {
+      SoundFX.click();
+      stopConfetti();
+      state.completedZones = [];
+      state.zoneAttempts = {};
+      initZoneAttempts();
+      state.stars = 0;
+      state.wrongTotal = 0;
+      state.firstTryCorrectTotal = 0;
+      state.activeTaskId = null;
+      state.taskAnsweredCorrectly = false;
+      state.isAnimating = false;
+      state.elapsedSec = 0;
+      state.timerRemainingSec = state.timerMinutes * 60;
+      saveState();
+
+      // Close all modals
+      ["task-modal", "bonus-modal", "finale-modal", "teacher-modal", "rules-modal"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      setBottomMoti("idle", "«Бір аймақты таңдап, сұраққа жауап бер!»");
+      updateTimerDisplay();
+      syncMainUI();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      SoundFX.enabled = state.soundEnabled;
+      if (state.soundEnabled) SoundFX.click();
+      saveState();
+      syncMainUI();
+    }
+
+    function toggleFullscreen() {
+      SoundFX.click();
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    /* =========================================================================
+       9. ОҚИҒАЛАРДЫ БАЙЛАНЫСТЫРУ (EVENT LISTENERS & KEYBOARD SHORTCUTS)
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      syncMainUI();
+      startSpriteLoop();
+      startClockLoop();
+
+      // Start game button from Home Screen
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        SoundFX.init();
+        SoundFX.click();
+        document.getElementById("home-screen").classList.add("hidden-screen");
+        document.getElementById("game-screen").classList.remove("hidden-screen");
+      });
+
+      // Home screen secondary buttons
+      document.getElementById("btn-home-rules").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("rules-modal").classList.remove("hidden");
+      });
+      document.getElementById("btn-close-rules").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("rules-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-ok-rules").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("rules-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-home-sound").addEventListener("click", toggleSound);
+      document.getElementById("btn-home-fullscreen").addEventListener("click", toggleFullscreen);
+
+      // Top bar buttons
+      document.getElementById("btn-top-restart").addEventListener("click", restartGame);
+      document.getElementById("btn-top-sound").addEventListener("click", toggleSound);
+      document.getElementById("btn-top-fullscreen").addEventListener("click", toggleFullscreen);
+      document.getElementById("btn-top-teacher").addEventListener("click", () => {
+        SoundFX.click();
+        updateTeacherStatsUI();
+        document.getElementById("teacher-modal").classList.remove("hidden");
+      });
+      document.getElementById("btn-top-bonus").addEventListener("click", openBonusModal);
+      document.getElementById("btn-top-finale").addEventListener("click", openFinaleModal);
+
+      // 6 Interactive Park Zones
+      document.querySelectorAll(".park-zone").forEach(zoneEl => {
+        zoneEl.addEventListener("click", () => {
+          const zId = Number(zoneEl.getAttribute("data-zone-id"));
+          openTaskModal(zId);
+        });
+      });
+
+      // Task modal controls
+      document.getElementById("btn-close-task").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("task-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-launch-zone").addEventListener("click", launchZoneAnimation);
+
+      // Bonus modal controls
+      document.getElementById("btn-close-bonus").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("bonus-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-bonus-shuffle").addEventListener("click", () => {
+        SoundFX.click();
+        state.bonusOrder = shuffleArray(BONUS_QUESTIONS.map((_, idx) => idx));
+        state.bonusIndex = 0;
+        renderCurrentBonusQuestion();
+      });
+      document.getElementById("btn-bonus-next").addEventListener("click", () => {
+        SoundFX.click();
+        state.bonusIndex = (state.bonusIndex + 1) % BONUS_QUESTIONS.length;
+        renderCurrentBonusQuestion();
+      });
+
+      // Finale modal controls
+      document.getElementById("btn-finale-replay").addEventListener("click", restartGame);
+      document.getElementById("btn-finale-bonus").addEventListener("click", () => {
+        stopConfetti();
+        document.getElementById("finale-modal").classList.add("hidden");
+        openBonusModal();
+      });
+      document.getElementById("btn-finale-watch").addEventListener("click", () => {
+        SoundFX.click();
+        stopConfetti();
+        document.getElementById("finale-modal").classList.add("hidden");
+        setBottomMoti("happy", "«Саябақтағы барлық 6 дене қозғалып тұр! Кез келген аймақты немесе Қосымша сұрақтарды баса аласың.»");
+      });
+
+      // Teacher Panel controls
+      document.getElementById("btn-close-teacher").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("teacher-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-teacher-sound").addEventListener("click", toggleSound);
+      document.getElementById("btn-teacher-restart").addEventListener("click", restartGame);
+      document.getElementById("btn-teacher-csv").addEventListener("click", exportResultsCSV);
+
+      document.getElementById("btn-teacher-hints").addEventListener("click", () => {
+        SoundFX.click();
+        state.showTeacherHints = !state.showTeacherHints;
+        document.getElementById("btn-teacher-hints").textContent = state.showTeacherHints ? "★ Қосулы" : "Өшірулі";
+      });
+
+      document.getElementById("btn-teacher-timer").addEventListener("click", () => {
+        SoundFX.click();
+        state.timerEnabled = !state.timerEnabled;
+        state.timerRemainingSec = state.timerMinutes * 60;
+        document.getElementById("btn-teacher-timer").textContent = state.timerEnabled ? "⏱️ Қосулы" : "Өшірулі";
+        updateTimerDisplay();
+      });
+
+      document.querySelectorAll("#speed-control-group .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SoundFX.click();
+          document.querySelectorAll("#speed-control-group .seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.animSpeed = Number(btn.getAttribute("data-speed")) || 1;
+          document.documentElement.style.setProperty("--anim-speed", String(state.animSpeed));
+          saveState();
+        });
+      });
+
+      document.querySelectorAll("#timer-minutes-group .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SoundFX.click();
+          document.querySelectorAll("#timer-minutes-group .seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.timerMinutes = Number(btn.getAttribute("data-mins")) || 3;
+          state.timerRemainingSec = state.timerMinutes * 60;
+          updateTimerDisplay();
+        });
+      });
+
+      document.getElementById("btn-mode-main").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("btn-mode-main").classList.add("active");
+        document.getElementById("btn-mode-bonus").classList.remove("active");
+        document.getElementById("teacher-modal").classList.add("hidden");
+        document.getElementById("bonus-modal").classList.add("hidden");
+        document.getElementById("home-screen").classList.add("hidden-screen");
+        document.getElementById("game-screen").classList.remove("hidden-screen");
+      });
+
+      document.getElementById("btn-mode-bonus").addEventListener("click", () => {
+        SoundFX.click();
+        document.getElementById("btn-mode-bonus").classList.add("active");
+        document.getElementById("btn-mode-main").classList.remove("active");
+        document.getElementById("teacher-modal").classList.add("hidden");
+        document.getElementById("home-screen").classList.add("hidden-screen");
+        document.getElementById("game-screen").classList.remove("hidden-screen");
+        openBonusModal();
+      });
+
+      document.getElementById("btn-teacher-unlock-all").addEventListener("click", () => {
+        SoundFX.victory();
+        state.completedZones = [1, 2, 3, 4, 5, 6];
+        state.stars = 6;
+        saveState();
+        syncMainUI();
+        document.getElementById("teacher-modal").classList.add("hidden");
+        document.getElementById("home-screen").classList.add("hidden-screen");
+        document.getElementById("game-screen").classList.remove("hidden-screen");
+        setBottomMoti("happy", "«Барлық 6 аймақ демо-режимде іске қосылды!»");
+      });
+
+      // KEYBOARD SHORTCUTS: 1, 2, 3 (answer choice), Escape (close modal), Ctrl+M (Teacher Panel)
+      window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "m" || e.key === "M" || e.key === "ь" || e.key === "Ь")) {
+          e.preventDefault();
+          const tModal = document.getElementById("teacher-modal");
+          updateTeacherStatsUI();
+          tModal.classList.toggle("hidden");
+          return;
+        }
+
+        const taskOpen = !document.getElementById("task-modal").classList.contains("hidden");
+        const bonusOpen = !document.getElementById("bonus-modal").classList.contains("hidden");
+        const finaleOpen = !document.getElementById("finale-modal").classList.contains("hidden");
+        const teacherOpen = !document.getElementById("teacher-modal").classList.contains("hidden");
+        const rulesOpen = !document.getElementById("rules-modal").classList.contains("hidden");
+
+        if (e.key === "Escape") {
+          if (taskOpen) document.getElementById("task-modal").classList.add("hidden");
+          if (bonusOpen) document.getElementById("bonus-modal").classList.add("hidden");
+          if (finaleOpen) {
+            stopConfetti();
+            document.getElementById("finale-modal").classList.add("hidden");
+          }
+          if (teacherOpen) document.getElementById("teacher-modal").classList.add("hidden");
+          if (rulesOpen) document.getElementById("rules-modal").classList.add("hidden");
+          return;
+        }
+
+        if (["1", "2", "3"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (taskOpen && !state.taskAnsweredCorrectly) {
+            handleTaskAnswerSelect(idx);
+          } else if (bonusOpen && !state.bonusAnswered) {
+            handleBonusAnswerSelect(idx);
+          }
+        } else if (e.key === "Enter" || e.key === " ") {
+          if (taskOpen && state.taskAnsweredCorrectly) {
+            e.preventDefault();
+            launchZoneAnimation();
+          }
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        const canvas = document.getElementById("confetti-canvas");
+        if (canvas && confettiAnimId) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
